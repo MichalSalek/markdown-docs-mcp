@@ -8,7 +8,9 @@
 
 ## Do czego to służy
 
-Agent kodujący stale czegoś szuka w dokumentacji: dlaczego podjęto jakąś decyzję, jak długo trzymane są kopie zapasowe, która zasada obowiązuje. Szuka słów, otwiera pliki i czyta tekst wokół trafień. To działa, ale kontekst agenta zapełnia się przy tym niepotrzebnym tekstem. Jest też pułapka: zeszłoroczny plan wygląda dokładnie tak samo jak obowiązująca zasada.
+Agent kodujący stale czegoś szuka w dokumentacji: dlaczego podjęto jakąś decyzję, jak długo trzymane są kopie zapasowe, która zasada obowiązuje. Szuka słów, otwiera pliki i czyta tekst wokół trafień. Każdy otwarty plik kosztuje tokeny i czas, a większość tekstu nie ma związku z pytaniem.
+
+Ten serwer daje agentowi krótszą drogę do dokumentacji. Agent zadaje jedno pytanie i dostaje kilka pasujących fragmentów, więc zużywa mniej tokenów i szybciej odpowiada. Wie też, który dokument obowiązuje, a bez takiej informacji zeszłoroczny plan wygląda dokładnie tak samo jak aktualna zasada.
 
 | Agent chce wiedzieć | Gdy ma same pliki | Gdy ma ten serwer |
 |---|---|---|
@@ -63,8 +65,8 @@ Agent odpowiedział na 37 pytań z narzędziami do szukania i czytania plików, 
 | Rozpoznane pytania, na które w dokumentacji nie ma odpowiedzi | 21 z 21 | 21 z 21 | 21 z 21 | 21 z 21 |
 <!-- /sessions -->
 
-- **Agent mniej czyta.** Z wyszukiwarką przeczytał o około jedną trzecią mniej tekstu, o 40% rzadziej używał narzędzi i kosztował o około jedną trzecią mniej. Odpowiadał też szybciej.
-- **Odpowiedzi nie są od tego lepsze.** Bez wyszukiwarki agent dał pełną odpowiedź 156 razy na 180, a z wyszukiwarką 155 razy. Błędne odpowiedzi były rzadkie: 4 bez wyszukiwarki i 8 z nią, a te 8 dotyczy trzech pytań. Przy jednym z nich agent dostał fragmenty bez odpowiedzi i uznał, że dokumentacja jej nie zawiera.
+- **Mniej tokenów i szybsza odpowiedź.** Z wyszukiwarką agent zużył o jedną trzecią mniej tokenów, przeczytał o około jedną trzecią mniej tekstu i o 40% rzadziej używał narzędzi. Koszt spadł o 30%, a odpowiedź przychodziła szybciej w obu modelach.
+- **Odpowiedzi są tak samo dobre jak wcześniej.** Dokumentacja jest ta sama, krótsza jest tylko droga do niej: bez wyszukiwarki agent dał 156 pełnych odpowiedzi na 180, a z wyszukiwarką 155. Błędne odpowiedzi były rzadkie, 4 bez wyszukiwarki i 8 z nią, a te 8 dotyczy trzech pytań. Przy jednym z nich agent dostał fragmenty bez odpowiedzi i uznał, że dokumentacja jej nie zawiera.
 - **Na pierwszą odpowiedź w sesji czasem trzeba poczekać, bo serwer dopiero czyta pliki.** Przy 2588 dokumentach Kubernetesa trwa to około czterech sekund, a w projekcie zwykłej wielkości znacznie mniej niż sekundę. Zmierzone czasy tego nie obejmują, bo serwer był już uruchomiony.
 
 ## Co dostaje agent

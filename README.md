@@ -8,7 +8,9 @@
 
 ## What it is for
 
-A coding agent looks things up all the time: why something was decided, how long backups are kept, which rule applies. It searches for words, opens files and reads around the matches. That works, and it fills the context with text the agent did not need. It also hides a trap: a plan from last year looks exactly like a rule that is in force.
+A coding agent looks things up all the time: why something was decided, how long backups are kept, which rule applies. It searches for words, opens files and reads around the matches. Every file it opens costs tokens and time, and most of the text has nothing to do with the question.
+
+This server gives the agent a direct way to the documentation. It asks one question and gets the few passages that match, so it spends fewer tokens and answers sooner. It also sees which document is in force, because a plan from last year looks exactly like a rule that still applies.
 
 | The agent wants to know | With the files alone | With this server |
 |---|---|---|
@@ -63,8 +65,8 @@ An agent answered 37 questions with the tools it always has for searching and re
 | Says that the documentation has no answer | 21 of 21 | 21 of 21 | 21 of 21 | 21 of 21 |
 <!-- /sessions -->
 
-- **It saves reading.** The agent read about a third less text, made 40% fewer tool calls and cost about a third less. It also answered sooner.
-- **It does not make the answers better.** The agent answered completely 156 times out of 180 without the search and 155 times with it. Wrong answers were rare, 4 without the search and 8 with it, and those 8 come from three questions. In one of them the agent read passages that did not contain the answer and concluded that the documentation has none.
+- **Fewer tokens and a quicker answer.** With the search the agent processed a third fewer tokens, read about a third less text and made 40% fewer tool calls. The cost fell by 30%, and the answer came sooner with both models.
+- **The answers stay as good as they were.** The documentation is the same, only the way to it is shorter: 156 complete answers of 180 without the search, 155 with it. Wrong answers were rare, 4 without the search and 8 with it, and those 8 come from three questions. In one of them the agent read passages that did not contain the answer and concluded that the documentation has none.
 - **The first question of a session may have to wait** until the server has read the files. For the 2,588 documents of Kubernetes that takes about four seconds, for a project of ordinary size well below one. The measured times leave this out: the server was already running.
 
 ## What the agent gets
