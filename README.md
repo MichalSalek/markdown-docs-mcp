@@ -24,22 +24,23 @@ A coding agent looks things up all the time: why something was decided, how long
 You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings the right Python by itself. In the folder of your project:
 
 ```sh
-uvx markdown-docs-mcp init
+uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp init
 ```
 
 This finds the Markdown files, writes `markdown-docs.toml` with comments and prints the entry for Claude Code, Codex and OpenCode. For Claude Code it is one more command:
 
 ```sh
-claude mcp add --scope project docs -- uvx markdown-docs-mcp serve
+claude mcp add --scope project docs -- uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp serve
 ```
 
 From the next session on, the agent starts the server itself and stops it at the end. The entries for the other agents are in [examples/clients](examples/clients).
 
-To see what the agent sees:
+To see what the agent sees, install the command for yourself as well:
 
 ```sh
-uvx markdown-docs-mcp search "how do I run the tests" --keywords "test command setup"
-uvx markdown-docs-mcp doctor      # what is searched and as what kind, what is skipped and why
+uv tool install git+https://github.com/MichalSalek/markdown-docs-mcp
+markdown-docs-mcp search "how do I run the tests" --keywords "test command setup"
+markdown-docs-mcp doctor      # what is searched and as what kind, what is skipped and why
 ```
 
 ## Before and after
@@ -202,11 +203,18 @@ A mistake is reported with its line, where it can be found, and the setting you 
 - The server runs on your computer and opens no connection. The passages go to your agent, and from there to the model it uses, like every file the agent reads.
 - Questions are not kept unless you name a file under `[log]`. Add its folder to `.gitignore`. Deleting the file deletes the questions.
 - `markdown-docs.toml` is trusted, like a Makefile: `root` may point anywhere and `history_text` is run as it is. Read the file before you start the server in a repository you do not know. Programs that such a repository sets up for git are not started.
-- `uvx markdown-docs-mcp serve --http 8000` answers at `http://127.0.0.1:8000/mcp` for clients that need HTTP. It has no login, so use it only on a computer of your own.
+- `markdown-docs-mcp serve --http 8000` answers at `http://127.0.0.1:8000/mcp` for clients that need HTTP. It has no login, so use it only on a computer of your own.
 
 ## Updating and removing
 
-`uvx markdown-docs-mcp@latest --version` fetches the newest version. To stay on one, write it into the entry of your agent: `markdown-docs-mcp@0.2.0`. Commit `markdown-docs.toml` and the entry of the agent, so that everybody in the team gets them. To remove the server, delete both, and the log of questions if you had one.
+The agent keeps the version it started with first. This fetches the newest one, for the agent and for the installed command:
+
+```sh
+uvx --refresh --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp --version
+uv tool upgrade markdown-docs-mcp
+```
+
+To stay on one version, write its commit after the address in the entry of your agent, `...markdown-docs-mcp@<commit>`. Commit `markdown-docs.toml` and the entry of the agent, so that everybody in the team gets them. To remove the server, delete both, and the log of questions if you had one. `uv tool uninstall markdown-docs-mcp` removes the command.
 
 ## Measure your own documentation
 
@@ -225,7 +233,7 @@ Write questions with the documents that answer them, and ask them all at once:
 ```
 
 ```sh
-uvx markdown-docs-mcp eval questions.json
+markdown-docs-mcp eval questions.json
 ```
 
 An empty list of `answers` means that the documentation does not say. Put a part of the questions into `"split": "held-out"` and look at them only when you have finished changing settings. The log of real questions is the best source of new ones.

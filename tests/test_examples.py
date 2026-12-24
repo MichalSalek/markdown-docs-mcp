@@ -11,7 +11,8 @@ from markdown_docs.config import FILE_NAME, load_project
 from markdown_docs.starter import client_entries
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
-COMMAND = ["uvx", "markdown-docs-mcp", "serve"]
+REPOSITORY = "git+https://github.com/MichalSalek/markdown-docs-mcp"
+COMMAND = ["uvx", "--from", REPOSITORY, "markdown-docs-mcp", "serve"]
 
 
 @pytest.mark.parametrize("layout", ["one-repository", "monorepo", "several-repositories"])

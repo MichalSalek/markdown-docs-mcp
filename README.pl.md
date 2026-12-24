@@ -24,22 +24,23 @@ Agent kodujący stale czegoś szuka w dokumentacji: dlaczego podjęto jakąś de
 Potrzebne są Git i [uv](https://docs.astral.sh/uv/getting-started/installation/), który sam pobiera właściwą wersję Pythona. W katalogu projektu wpisz:
 
 ```sh
-uvx markdown-docs-mcp init
+uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp init
 ```
 
 Polecenie znajduje pliki Markdown, zapisuje plik `markdown-docs.toml` z komentarzami i wypisuje gotowe wpisy do konfiguracji Claude Code, Codex i OpenCode. W Claude Code wystarczy jeszcze jedno polecenie:
 
 ```sh
-claude mcp add --scope project docs -- uvx markdown-docs-mcp serve
+claude mcp add --scope project docs -- uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp serve
 ```
 
 Od następnej sesji agent sam uruchamia serwer i zatrzymuje go, gdy sesja się kończy. Wpisy dla pozostałych agentów są w katalogu [examples/clients](examples/clients).
 
-Te polecenia pokazują to, co widzi agent:
+Żeby zobaczyć to, co widzi agent, zainstaluj polecenie także dla siebie:
 
 ```sh
-uvx markdown-docs-mcp search "jak uruchomić testy" --keywords "test command setup"
-uvx markdown-docs-mcp doctor      # co jest przeszukiwane i jako jaki rodzaj, co pominięte i dlaczego
+uv tool install git+https://github.com/MichalSalek/markdown-docs-mcp
+markdown-docs-mcp search "jak uruchomić testy" --keywords "test command setup"
+markdown-docs-mcp doctor      # co jest przeszukiwane i jako jaki rodzaj, co pominięte i dlaczego
 ```
 
 ## Przed i po
@@ -202,11 +203,18 @@ Gdy w pliku jest błąd, program w miarę możliwości podaje numer linii i usta
 - Serwer działa na Twoim komputerze i z niczym się nie łączy. Fragmenty dostaje agent, a od niego model, z którego agent korzysta, tak samo jak treść każdego pliku, który agent czyta.
 - Pytania nie są zapisywane, dopóki nie podasz pliku w sekcji `[log]`. Dopisz wtedy jego katalog do `.gitignore`. Usunięcie pliku usuwa pytania.
 - Plik `markdown-docs.toml` jest traktowany jako zaufany, podobnie jak Makefile: `root` może wskazywać dowolny katalog, a `history_text` jest wykonywane bez sprawdzania. Przeczytaj go, zanim uruchomisz serwer w nieznanym repozytorium. Programy ustawione w takim repozytorium do uruchamiania przez Gita nie są uruchamiane.
-- Dla klientów, które potrzebują HTTP, polecenie `uvx markdown-docs-mcp serve --http 8000` udostępnia serwer pod adresem `http://127.0.0.1:8000/mcp`. Nie ma tam logowania, więc używaj go tylko na własnym komputerze.
+- Dla klientów, które potrzebują HTTP, polecenie `markdown-docs-mcp serve --http 8000` udostępnia serwer pod adresem `http://127.0.0.1:8000/mcp`. Nie ma tam logowania, więc używaj go tylko na własnym komputerze.
 
 ## Aktualizacja i usuwanie
 
-`uvx markdown-docs-mcp@latest --version` pobiera najnowszą wersję. Żeby zostać przy konkretnej wersji, wpisz jej numer w konfiguracji agenta: `markdown-docs-mcp@0.2.0`. Plik `markdown-docs.toml` i wpis agenta warto dodać do repozytorium, bo wtedy dostanie je cały zespół. Żeby usunąć serwer, skasuj jedno i drugie, a jeśli był włączony dziennik pytań, także jego plik.
+Agent używa tej wersji, którą pobrał za pierwszym razem. Najnowszą pobierają dwa polecenia, pierwsze dla agenta, drugie dla polecenia zainstalowanego u Ciebie:
+
+```sh
+uvx --refresh --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp --version
+uv tool upgrade markdown-docs-mcp
+```
+
+Żeby zostać przy konkretnej wersji, dopisz jej commit po adresie w konfiguracji agenta: `...markdown-docs-mcp@<commit>`. Plik `markdown-docs.toml` i wpis agenta warto dodać do repozytorium, bo wtedy dostanie je cały zespół. Żeby usunąć serwer, skasuj jedno i drugie, a jeśli był włączony dziennik pytań, także jego plik. Samo polecenie usuwa `uv tool uninstall markdown-docs-mcp`.
 
 ## Pomiar na własnej dokumentacji
 
@@ -225,7 +233,7 @@ Zapisz w pliku JSON pytania i ścieżki dokumentów, w których jest odpowiedź,
 ```
 
 ```sh
-uvx markdown-docs-mcp eval questions.json
+markdown-docs-mcp eval questions.json
 ```
 
 Pusta lista `answers` oznacza, że w dokumentacji nie ma odpowiedzi. Część pytań oznacz jako `"split": "held-out"` i sprawdź je dopiero po zakończeniu zmian w ustawieniach. Nowe pytania najlepiej brać z dziennika, w którym serwer zapisuje pytania agentów (ustawienie `log.file`).

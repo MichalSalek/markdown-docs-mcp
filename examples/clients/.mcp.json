@@ -2,7 +2,7 @@
   "mcpServers": {
     "docs": {
       "command": "uvx",
-      "args": ["markdown-docs-mcp", "serve"]
+      "args": ["--from", "git+https://github.com/MichalSalek/markdown-docs-mcp", "markdown-docs-mcp", "serve"]
     }
   }
 }
