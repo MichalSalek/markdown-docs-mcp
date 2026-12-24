@@ -2,36 +2,73 @@
 
 [English](README.md) | **Polski**
 
-> Wyszukiwarka dokumentacji Markdown dla agentów kodujących, dostępna przez MCP. Konfiguruje się ją jednym poleceniem, a do działania nie potrzebuje modelu, bazy danych ani procesów w tle. Przy każdym fragmencie podaje, skąd pochodzi i czy dokument nadal obowiązuje.
+> Dzięki temu serwerowi MCP agent kodujący może zapytać o coś, co jest opisane w dokumentacji Markdown Twojego projektu, i dostać kilka pasujących fragmentów. Przy każdym widzi ścieżkę pliku i oznaczenie: treść obowiązująca, historia albo treść dla czytelników z zewnątrz. Serwer działa na Twoim komputerze i nie potrzebuje modelu, bazy danych ani indeksu, o który trzeba dbać.
 
-Agent, który chce wiedzieć "dlaczego tak zdecydowaliśmy" albo "jak długo trzymamy kopie zapasowe", zwykle szuka słów w plikach, otwiera kilkanaście z nich i czyta większość. Łatwo mu wtedy wziąć zeszłoroczny plan za zasadę, która nadal obowiązuje. Ten serwer odpowiada na takie pytanie kilkoma fragmentami. Przy każdym podaje ścieżkę, numery linii i rodzaj dokumentu: obowiązujący, historyczny albo napisany dla czytelników z zewnątrz. Gdy najlepsze fragmenty prawdopodobnie nie odpowiadają na pytanie, wynik zaczyna się od ostrzeżenia, a agent dostaje wskazówkę, żeby poszukać w plikach.
+![Ile agent czyta, żeby odpowiedzieć na jedno pytanie](evals/charts/one-question.pl.svg)
+
+## Do czego to służy
+
+Agent kodujący stale czegoś szuka w dokumentacji: dlaczego podjęto jakąś decyzję, jak długo trzymane są kopie zapasowe, która zasada obowiązuje. Szuka słów, otwiera pliki i czyta tekst wokół trafień. To działa, ale kontekst agenta zapełnia się przy tym niepotrzebnym tekstem. Jest też pułapka: zeszłoroczny plan wygląda dokładnie tak samo jak obowiązująca zasada.
+
+| Agent chce wiedzieć | Gdy ma same pliki | Gdy ma ten serwer |
+|---|---|---|
+| jaka jest zasada | szuka słowa i otwiera pliki, w których ono występuje | zadaje jedno pytanie i dostaje fragmenty z odpowiedzią |
+| czy ta zasada nadal obowiązuje | musi się tego domyślić z tekstu | widzi oznaczenie `current`, `history` albo `content` |
+| gdzie dokładnie to zapisano | musi pamiętać, który plik otworzył | dostaje ścieżkę i numery linii przy każdym fragmencie |
+| czy dokumentacja w ogóle o tym mówi | czyta dalej, aż zrezygnuje | dostaje ostrzeżenie `WEAK MATCH`, gdy nawet najlepszy fragment słabo pasuje |
+
+![Dwa dokumenty podają co innego, a oznaczenie mówi, który obowiązuje](evals/charts/kinds.pl.svg)
 
 ## Instalacja
 
-Potrzebne są Git i [uv](https://docs.astral.sh/uv/getting-started/installation/). W katalogu projektu wpisz:
+Potrzebne są Git i [uv](https://docs.astral.sh/uv/getting-started/installation/), który sam pobiera właściwą wersję Pythona. W katalogu projektu wpisz:
 
 ```sh
-uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp init
+uvx markdown-docs-mcp init
 ```
 
 Polecenie znajduje pliki Markdown, zapisuje plik `markdown-docs.toml` z komentarzami i wypisuje gotowe wpisy do konfiguracji Claude Code, Codex i OpenCode. W Claude Code wystarczy jeszcze jedno polecenie:
 
 ```sh
-claude mcp add --scope project docs -- uvx --from git+https://github.com/MichalSalek/markdown-docs-mcp markdown-docs-mcp serve
+claude mcp add --scope project docs -- uvx markdown-docs-mcp serve
 ```
 
-Agent sam uruchamia serwer na początku sesji, komunikuje się z nim przez standardowe wejście i wyjście, a na końcu go zatrzymuje. Nie trzeba pilnować portu, usługi ani pliku z indeksem. Wpisy dla pozostałych agentów są w katalogu [examples/clients](examples/clients).
+Od następnej sesji agent sam uruchamia serwer i zatrzymuje go, gdy sesja się kończy. Wpisy dla pozostałych agentów są w katalogu [examples/clients](examples/clients).
 
-Dwa kolejne polecenia pokazują to, co widzi agent. W dalszej części `markdown-docs-mcp` oznacza całe `uvx --from ... markdown-docs-mcp`.
+Te polecenia pokazują to, co widzi agent:
 
 ```sh
-markdown-docs-mcp search when is the deposit released --keywords "deposit return days"
-markdown-docs-mcp doctor      # co jest przeszukiwane i jako jaki rodzaj, co pominięte i dlaczego, które wzorce do niczego nie pasują
+uvx markdown-docs-mcp search "jak uruchomić testy" --keywords "test command setup"
+uvx markdown-docs-mcp doctor      # co jest przeszukiwane i jako jaki rodzaj, co pominięte i dlaczego
 ```
+
+## Przed i po
+
+Agent odpowiedział na 37 pytań z narzędziami do szukania i czytania plików, które ma zawsze, a potem jeszcze raz, dodatkowo z tym serwerem. Pytania dotyczą dokumentacji [Kubernetesa](https://github.com/kubernetes/website) i [Backstage](https://github.com/backstage/backstage). Na 30 z nich jest tam odpowiedź, na 7 jej nie ma. Każde pytanie dostały po trzy razy dwa modele, za każdym razem w nowej sesji, co daje 444 sesje. Odpowiedzi ocenił inny model, który nie wiedział, czy agent miał wyszukiwarkę.
+
+![Ten sam agent z samymi plikami i z wyszukiwarką](evals/charts/before-and-after.pl.svg)
+
+<!-- sessions -->
+|  | Sonnet 5.6, same pliki | Sonnet 5.6, z wyszukiwarką | Haiku 5.5, same pliki | Haiku 5.5, z wyszukiwarką |
+| --- | ---: | ---: | ---: | ---: |
+| Tekst przeczytany przez agenta, znaków na pytanie | 11 288 | 7 248 | 13 570 | 8 736 |
+| Przetworzone tokeny na pytanie | 31 331 | 22 855 | 37 096 | 23 140 |
+| Wywołania narzędzi na pytanie | 2,6 | 1,5 | 3,3 | 2,0 |
+| Koszt 100 pytań oszacowany przez Claude Code | 2,66 $ | 1,86 $ | 0,19 $ | 0,12 $ |
+| Czas do odpowiedzi, mediana w sekundach | 4,8 | 4,1 | 5,3 | 3,7 |
+| Pełne odpowiedzi | 81 z 90 | 82 z 90 | 75 z 90 | 73 z 90 |
+| Niepełne odpowiedzi | 7 z 90 | 4 z 90 | 13 z 90 | 13 z 90 |
+| Błędne odpowiedzi | 2 z 90 | 4 z 90 | 2 z 90 | 4 z 90 |
+| Rozpoznane pytania, na które w dokumentacji nie ma odpowiedzi | 21 z 21 | 21 z 21 | 21 z 21 | 21 z 21 |
+<!-- /sessions -->
+
+- **Agent mniej czyta.** Z wyszukiwarką przeczytał o około jedną trzecią mniej tekstu, o 40% rzadziej używał narzędzi i kosztował o około jedną trzecią mniej. Odpowiadał też szybciej.
+- **Odpowiedzi nie są od tego lepsze.** Bez wyszukiwarki agent dał pełną odpowiedź 156 razy na 180, a z wyszukiwarką 155 razy. Błędne odpowiedzi były rzadkie: 4 bez wyszukiwarki i 8 z nią, a te 8 dotyczy trzech pytań. Przy jednym z nich agent dostał fragmenty bez odpowiedzi i uznał, że dokumentacja jej nie zawiera.
+- **Na pierwszą odpowiedź w sesji czasem trzeba poczekać, bo serwer dopiero czyta pliki.** Przy 2588 dokumentach Kubernetesa trwa to około czterech sekund, a w projekcie zwykłej wielkości znacznie mniej niż sekundę. Zmierzone czasy tego nie obejmują, bo serwer był już uruchomiony.
 
 ## Co dostaje agent
 
-Serwer ma jedno narzędzie, `search_docs`. Przyjmuje pytanie, słowa kluczowe, opcjonalnie rodzaj dokumentu i liczbę fragmentów. Tak wygląda prawdziwa odpowiedź z [wymyślonej dokumentacji](tests/corpus), której używają testy:
+Serwer ma jedno narzędzie, `search_docs`. Przyjmuje pytanie, słowa kluczowe, opcjonalnie rodzaj dokumentu i liczbę fragmentów. Tak wygląda odpowiedź na podstawie [wymyślonej dokumentacji](tests/corpus) używanej w testach. Po drugim fragmencie została skrócona:
 
 ```text
 [1] docs/deposits.md:10-13 | current
@@ -47,41 +84,84 @@ Deposits in 2023 > When a deposit is released
 
 The deposit is released seven days after the return. Members complained that this is too long.
 
-...
+[...]
 
 Next in the ranking (text not shown):
 - CHANGELOG.md:3-6 | history | 2.4.0
 - docs/reservations.md:8-11 | current | Overdue tools
+[...]
 ```
-
-Każdy z tych dokumentów podaje inny termin zwrotu kaucji. Z oznaczenia w pierwszej linii każdego fragmentu agent wie, którego ma się trzymać.
 
 ## Jak to działa
 
-**Które pliki.** Serwer przeszukuje wszystkie pliki Markdown, które Git śledzi albo dodałby po `git add`, więc obowiązują dotychczasowe reguły ignorowania. Repozytoria zagnieżdżone i submoduły też są przeszukiwane, a dowiązania symboliczne są pomijane. Gdy Git odmówi podania listy plików, zamiast wyników pojawia się komunikat o tym, bo nie da się wtedy ustalić, które pliki są ignorowane. Jeśli katalog nie jest repozytorium, serwer przeszukuje go w całości z wyjątkiem podkatalogów ukrytych i generowanych.
+![Droga pytania przez serwer](evals/charts/pipeline.pl.svg)
 
-**Kiedy są czytane.** Serwer czyta pliki dopiero wtedy, gdy dostanie pytanie. Porównuje ich rozmiary i daty, wczytuje te, które się zmieniły, i odpowiada na podstawie migawki, czyli stanu dokumentacji z tej chwili. Dzięki temu znajdzie nawet zdanie dopisane sekundę wcześniej, a gdy dwa pytania przyjdą jednocześnie, żadna odpowiedź nie powstanie z plików wczytanych tylko częściowo. Gdy nie ma pytań, serwer nic nie robi.
+- **Pliki.** Przeszukiwane są wszystkie pliki `.md`, `.mdx` i `.markdown`, które Git śledzi albo które dodałoby polecenie `git add`, więc pliki ignorowane przez Git są pomijane także tutaj. Przeszukiwane są też repozytoria zagnieżdżone i submoduły, a dowiązania symboliczne są pomijane. Katalog, który nie jest repozytorium, jest przeszukiwany w całości z wyjątkiem podkatalogów ukrytych i generowanych.
+- **Zawsze aktualna treść.** Przed każdą odpowiedzią serwer porównuje rozmiary i daty plików i czyta te, które się zmieniły. Znajdzie więc nawet zdanie dopisane sekundę wcześniej, a gdy dwa pytania przyjdą jednocześnie, żadna odpowiedź nie powstanie z plików wczytanych tylko częściowo.
+- **Rodzaje dokumentów.** Wzorce w konfiguracji mówią, co jest historią, a co treścią dla czytelników z zewnątrz. Dokument, w którym jest napisane, że jest nieaktualny, trafia do historii niezależnie od tego, w jakim katalogu leży. Wystarczy `status: superseded` we front matter, `> **Status:** deprecated` albo taki sam status w sekcji "Status" dokumentu opisującego decyzję.
+- **Dopasowanie.** Fragmenty są oceniane metodą BM25, na podstawie całych słów i ich pierwszych czterech liter. Formy tego samego słowa zwykle zaczynają się tak samo, więc pytanie ze słowem "płatność" pasuje też do tekstu, w którym jest "płatności" albo "płatnością", bez słownika i bez stemmera. Agent dodaje słowa kluczowe, czyli słowa, których spodziewa się w odpowiedzi, także synonimy i odpowiedniki w innym języku.
+- **Słabe dopasowanie.** Wynik najlepszego fragmentu jest przeliczany według tego, ile słów ma pytanie i jak rzadko występują one w dokumentacji. Gdy jest niższy od ustalonego progu, odpowiedź zaczyna się od `WEAK MATCH` i rady, żeby poszukać w plikach. Próg jest ten sam dla dziesięciu dokumentów i dla kilku tysięcy.
 
-**Rodzaj dokumentu.** Decydują o nim wzorce z konfiguracji, chyba że w samym dokumencie jest informacja, że jest nieaktualny: `status: superseded` we front matter, `> **Status:** deprecated` albo sekcja "Status" w dokumencie opisującym decyzję. Taka informacja jest ważniejsza niż wzorce. Dokumenty historyczne i te dla czytelników z zewnątrz są niżej w wynikach, ale nadal można je znaleźć. Jeśli wyszukiwarka przez taki zapis źle rozpozna rodzaj jakiegoś pliku, wystarczy wpisać ten jeden plik na listę `current`.
+<details>
+<summary>Dokładne reguły</summary>
 
-**Dopasowanie.** Fragmenty są oceniane metodą BM25, na podstawie całych słów i ich pierwszych czterech liter. Formy tego samego słowa zwykle zaczynają się tak samo, więc "płatność" znajduje też "płatności" i "płatnością", bez słownika i bez stemmera. Agent podaje także słowa kluczowe, czyli słowa, których spodziewa się w odpowiedzi, również w innym języku niż pytanie. Zna synonimy, a to właśnie dla nich najczęściej dodaje się embeddingi.
+- Dokument jest dzielony według nagłówków na fragmenty do 1400 znaków. Bloki kodu i tabele pozostają czytelne po podziale, bo znacznik bloku kodu i nagłówek tabeli powtarzają się w każdej części. Razem z tekstem przeszukiwana jest nazwa pliku (dla `README` nazwa katalogu) i ścieżka nagłówków.
+- Wielkość liter i znaki diakrytyczne nie mają znaczenia. BM25 używa k1 = 1,5 i b = 0,75, a punkty za pytanie i za słowa kluczowe są sumowane.
+- Punkty są mnożone przez 0,7 dla dokumentów `history` i przez 0,55 dla dokumentów `content`. Gdy agent pyta tylko o jeden rodzaj, te wagi nie działają.
+- Z jednego dokumentu pochodzą najwyżej dwa fragmenty, a powtórzony fragment jest pokazywany raz. Pod fragmentami jest jeszcze lista najwyżej pięciu dalszych dokumentów, już bez treści.
+- O rodzaju dokumentu decyduje pierwsza pasująca reguła w tej kolejności: nazwa pliku wpisana w `current` bez gwiazdki, informacja w samym dokumencie (w pierwszych 25 liniach, poza kodem), wzorce `current`, `content` i `history`. Jeśli nie pasuje żadna, dokument jest uznawany za obowiązujący.
+- Dokument jest uznawany za nieaktualny, gdy jego status zaczyna się od słowa outdated, superseded, deprecated, obsolete, archived, historical, rejected, withdrawn, retired lub replaced albo zawiera "superseded by" lub "replaced by". Inne słowa, także polskie, można dodać ustawieniem `history_text`.
+- Dopasowanie jest słabe, gdy najlepszy wynik podzielony przez pierwiastek z łącznej rzadkości wszystkich słów z pytania jest niższy niż 0,45, a żaden fragment nie zawiera 80% pytania.
+- Gdy Git odmówi podania listy plików, agent dostaje komunikat o błędzie zamiast fragmentów, bo nie da się wtedy ustalić, które pliki są ignorowane.
 
-**Słabe dopasowanie.** Punktacja najlepszego fragmentu jest oceniana w stosunku do tego, ile słów ma pytanie i jak rzadko występują one w dokumentacji. Gdy wypada słabo, odpowiedź zaczyna się od `WEAK MATCH` i rady, żeby poszukać w plikach. Ten sam próg działa w projekcie z dziesięcioma dokumentami i z kilkoma tysiącami, a także przy dwóch i przy dwunastu słowach kluczowych.
+</details>
 
-```mermaid
-flowchart LR
-    Q[pytanie + słowa kluczowe] --> R[odczyt zmienionych plików]
-    R --> S[(migawka)]
-    S --> B[BM25 na słowach<br/>i ich początkach]
-    B --> K[wagi rodzajów,<br/>bez kopii]
-    K --> W{dość<br/>mocne?}
-    W -- tak --> A[fragmenty + dalsze dokumenty]
-    W -- nie --> N[WEAK MATCH + fragmenty]
-```
+## Czy znajduje właściwy dokument?
+
+Tutaj sprawdzana była sama wyszukiwarka, bez agenta. Dostała 76 pytań, na które w dokumentacji jest odpowiedź, i 15, na które jej nie ma. Pytania dotyczyły dokumentacji Backstage i Kubernetesa, w tym polskich stron Kubernetesa. Pytania napisał model językowy na podstawie wylosowanych sekcji i nie widział przy tym wyników wyszukiwania. Słowa kluczowe dopisał inny model, bez zaglądania do dokumentacji. Połowa pytań była odłożona, czyli nie służyła do dobierania ustawień. Ustawienia dobrano na drugiej połowie (to pytania rozwojowe) i na dodatkowych pytaniach, które nie są publiczne. Jak powstały pytania, opisuje [NOTICE.md](evals/NOTICE.md).
+
+<!-- retrieval -->
+|  | Pytania odłożone | Pytania rozwojowe |
+| --- | ---: | ---: |
+| Właściwy dokument w pierwszej piątce, pytanie ze słowami kluczowymi | 38 z 38 | 38 z 38 |
+| To samo tylko z dwoma pierwszymi słowami kluczowymi | 33 z 38 | 34 z 38 |
+| To samo bez słów kluczowych | 34 z 38 | 31 z 38 |
+| Samo pytanie, bez dopasowania początków słów | 28 z 38 | 30 z 38 |
+| Właściwa sekcja w pierwszej piątce, pytanie ze słowami kluczowymi | 29 z 33 | 30 z 33 |
+<!-- /retrieval -->
+
+Najwięcej dają słowa kluczowe i dlatego narzędzie każe agentowi zawsze je podawać. Oba projekty są znane, więc model, który dopisywał słowa kluczowe, znał ich słownictwo. W prywatnej dokumentacji trzeba się liczyć z niższym wynikiem.
+
+![Właściwy dokument w pierwszej piątce według sposobu szukania](evals/charts/methods.pl.svg)
+
+Sprawdzone zostały też wektory z małego modelu wielojęzycznego (E5-small) i nie pomogły. Nie mówi to nic o większych modelach ani o rerankerach.
+
+**Ostrzeżenie o słabym dopasowaniu** ani razu nie pojawiło się niepotrzebnie, gdy pytanie miało słowa kluczowe. W dużej dokumentacji zwykle nie pojawia się jednak także wtedy, gdy odpowiedzi nie ma, więc jego brak niczego nie gwarantuje:
+
+<!-- weak -->
+| Pojawiło się `WEAK MATCH` | choć odpowiedź jest | gdy odpowiedzi nie ma |
+| --- | ---: | ---: |
+| Cała dokumentacja, pytanie ze słowami kluczowymi | 0 z 76 | 2 z 15 |
+| Cała dokumentacja, samo pytanie | 8 z 76 | 4 z 15 |
+| Projekty z dziesięcioma dokumentami, pytanie ze słowami kluczowymi | 0 z 76 | 8 z 15 |
+| Projekty z dziesięcioma dokumentami, samo pytanie | 9 z 76 | 10 z 15 |
+<!-- /weak -->
+
+## Czas i pamięć
+
+<!-- cost -->
+| Dokumentacja | Dokumenty | Fragmenty | Pierwszy odczyt | Sprawdzenie zmian | Jedno pytanie | Pamięć |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kubernetes | 2 588 | 31 333 | 4,2 s | 76 ms | 4 ms | 403 MB |
+| Backstage | 799 | 52 973 | 4,0 s | 33 ms | 6 ms | 417 MB |
+| Kubernetes po polsku | 86 | 588 | 0,1 s | 64 ms | 1 ms | 106 MB |
+<!-- /cost -->
+
+Serwer trzyma wszystko w pamięci. Na dysku zapisuje tylko dziennik pytań, o ile ktoś go włączy. Po pierwszym odczycie czyta ponownie jedynie zmienione pliki. Wszystkie tabele, z opisem komputera i datą, są w pliku [evals/RESULTS.md](evals/RESULTS.md).
 
 ## Ustawienia
 
-Plik zapisany przez `init` działa bez żadnych zmian:
+Plik zapisany przez `init` działa bez żadnych zmian. Zawiera te wzorce, które do czegoś w projekcie pasują:
 
 ```toml
 root = "."
@@ -95,61 +175,92 @@ content = ["**/blog/**"]
 language = "any"              # "en" albo "pl" podpowiada agentowi, w jakim języku pytać
 ```
 
-W katalogu [examples](examples) są przykładowe konfiguracje dla jednego repozytorium, dla monorepo i dla kilku repozytoriów obok siebie. Gdy w konfiguracji jest błąd, program podaje numer linii i, jeśli to możliwe, ustawienie, o które prawdopodobnie chodziło. Zmiany w konfiguracji działają od następnej sesji agenta. Pytania agentów nie są zapisywane, dopóki nie podasz pliku w sekcji `[log]`. Wtedy zostają na Twoim komputerze przez tyle dni, ile ustawisz, i są najlepszym źródłem nowych pytań testowych.
+Gdy w pliku jest błąd, program w miarę możliwości podaje numer linii i ustawienie, o które prawdopodobnie chodziło. Zmiany działają od następnej sesji agenta. W katalogu [examples](examples) są przykładowe konfiguracje dla jednego repozytorium, dla monorepo i dla kilku repozytoriów obok siebie.
 
-Dla klientów MCP, które łączą się przez HTTP, jest polecenie `markdown-docs-mcp serve --http 8000`. Serwer nasłuchuje wtedy na `127.0.0.1`.
+<details>
+<summary>Wszystkie ustawienia</summary>
 
-## Czy znajduje właściwy dokument?
-
-Pomiar obejmuje 76 pytań ze znaną odpowiedzią i 15 pytań bez odpowiedzi. Dotyczą dokumentacji [Kubernetesa](https://github.com/kubernetes/website) po angielsku i po polsku oraz [Backstage](https://github.com/backstage/backstage). Pytania napisał model językowy na podstawie wylosowanych sekcji i nie widział przy tym wyników wyszukiwania. Słowa kluczowe dopisał drugi model, tak jak robi to agent, bez zaglądania do dokumentacji. Pytania podzielono na połowę rozwojową i odłożoną. Ustawienia dobrano na połowie rozwojowej i na pytaniach o dwa prywatne projekty.
-
-| | Pytania odłożone | Pytania rozwojowe |
+| Ustawienie | Domyślnie | Do czego służy |
 |---|---|---|
-| Właściwy dokument w pierwszej piątce, pytanie ze słowami kluczowymi | 38 z 38 | 38 z 38 |
-| Właściwy dokument w pierwszej piątce, samo pytanie | 34 z 38 | 31 z 38 |
-| Samo pytanie, bez dopasowania początków słów | 28 z 38 | 30 z 38 |
-| Właściwa sekcja w pierwszej piątce, pytanie ze słowami kluczowymi | 29 z 33 | 30 z 33 |
-| Odpowiedź istnieje, a pojawia się `WEAK MATCH` (ze słowami kluczowymi / samo pytanie) | 0 / 6 z 38 | 0 / 2 z 38 |
-| Odpowiedzi nie ma i pojawia się `WEAK MATCH`, pytanie ze słowami kluczowymi | 0 z 7 | 2 z 8 |
+| `root` | `"."` | ścieżka przeszukiwanego katalogu względem tego pliku |
+| `name` | nazwa katalogu | nazwa dokumentacji podawana agentowi |
+| `exclude` | brak | wzorce plików do pominięcia; `**` oznacza dowolną liczbę katalogów, wielkość liter ma znaczenie |
+| `kinds.current`, `kinds.history`, `kinds.content` | brak | wzorce plików każdego rodzaju |
+| `kinds.history_text` | brak | wyrażenie regularne; dokument, który pasuje do niego w pierwszych 25 liniach, jest historią |
+| `search.language` | `"any"` | `"en"`, `"pl"` albo `"any"`: język, w którym agent ma pytać |
+| `search.passage_chars` | 1400 | długość fragmentu |
+| `search.passages_per_file` | 2 | największa liczba fragmentów z jednego dokumentu w odpowiedzi |
+| `search.history_weight`, `search.content_weight` | 0.7, 0.55 | jak bardzo dany rodzaj jest obniżany w wynikach; przy 1 wcale |
+| `search.weak_below` | 0.45 | im wyższa wartość, tym częstsze ostrzeżenia |
+| `log.file` | brak | plik SQLite, w którym mają być zapisywane pytania agentów |
+| `log.keep_days` | 90 | po ilu dniach pytania są usuwane |
 
-Co wynika z tych liczb:
+</details>
 
-- **Najwięcej dają słowa kluczowe.** Gdy są podane, właściwy dokument znajduje się dla wszystkich 76 pytań, nawet bez dopasowywania początków słów. Oba projekty są znane, więc model, który dopisywał słowa kluczowe, znał ich słownictwo. W prywatnej dokumentacji wynik będzie niższy: na 238 pytań o dwa prywatne projekty, w większości po polsku i zadanych tak, jak robi to agent, wyszukiwarka znajduje właściwy dokument w 227 przypadkach.
-- **Dopasowywanie początków słów** pomaga, gdy pytanie nie ma słów kluczowych. Najwięcej daje w polskiej dokumentacji, gdzie wyszukiwarka znajduje dzięki niemu właściwy dokument dla 14 z 16 pytań zamiast dla 10.
-- **Ostrzeżenie o słabym dopasowaniu** ani razu nie pojawiło się niepotrzebnie, gdy pytanie miało słowa kluczowe, ale większości pytań bez odpowiedzi nie wykrywa. W projektach z dziesięcioma dokumentami wychwytuje 8 z 15 takich pytań, w trzech dużych dokumentacjach 2 z 15. W trakcie prac sprawdzono też inne sygnały, na przykład jaka część słów z pytania jest we fragmencie i o ile niższą punktację mają następne wyniki. Żaden nie odróżniał lepiej pytań z odpowiedzią od pytań bez odpowiedzi.
-- **Wektory nie pomogły.** W obu dokumentacjach Kubernetesa, na 46 pytaniach, wyszukiwanie po słowach znajduje właściwy dokument dla 46 pytań ze słowami kluczowymi i dla 43 bez nich. Po dodaniu rankingu według znaczenia (E5-small, udział 0,3) jest to 45 i 41, choć bez słów kluczowych właściwy dokument stoi wtedy trochę wyżej. Sam ranking według znaczenia daje 37 trafień. Pierwszy odczyt trwa z nim na procesorze około pół godziny, a bez niego cztery sekundy.
+## Prywatność i bezpieczeństwo
 
-Pełne tabele, także z czasem odczytu plików i wyszukiwania, są w pliku [evals/RESULTS.md](evals/RESULTS.md). Pomiar można powtórzyć tak:
+- Serwer działa na Twoim komputerze i z niczym się nie łączy. Fragmenty dostaje agent, a od niego model, z którego agent korzysta, tak samo jak treść każdego pliku, który agent czyta.
+- Pytania nie są zapisywane, dopóki nie podasz pliku w sekcji `[log]`. Dopisz wtedy jego katalog do `.gitignore`. Usunięcie pliku usuwa pytania.
+- Plik `markdown-docs.toml` jest traktowany jako zaufany, podobnie jak Makefile: `root` może wskazywać dowolny katalog, a `history_text` jest wykonywane bez sprawdzania. Przeczytaj go, zanim uruchomisz serwer w nieznanym repozytorium. Programy ustawione w takim repozytorium do uruchamiania przez Gita nie są uruchamiane.
+- Dla klientów, które potrzebują HTTP, polecenie `uvx markdown-docs-mcp serve --http 8000` udostępnia serwer pod adresem `http://127.0.0.1:8000/mcp`. Nie ma tam logowania, więc używaj go tylko na własnym komputerze.
 
-```sh
-uv run python evals/fetch.py
-uv run python evals/measure.py                              # poniżej minuty
-uv run --extra vectors python evals/measure.py --vectors    # także porównanie z wektorami, pół godziny
+## Aktualizacja i usuwanie
+
+`uvx markdown-docs-mcp@latest --version` pobiera najnowszą wersję. Żeby zostać przy konkretnej wersji, wpisz jej numer w konfiguracji agenta: `markdown-docs-mcp@0.2.0`. Plik `markdown-docs.toml` i wpis agenta warto dodać do repozytorium, bo wtedy dostanie je cały zespół. Żeby usunąć serwer, skasuj jedno i drugie, a jeśli był włączony dziennik pytań, także jego plik.
+
+## Pomiar na własnej dokumentacji
+
+Zapisz w pliku JSON pytania i ścieżki dokumentów, w których jest odpowiedź, a potem zadaj wszystkie naraz:
+
+```json
+[
+  {
+    "id": "backups",
+    "question": "Jak długo trzymamy kopie zapasowe?",
+    "keywords": "backup retencja dni",
+    "answers": [{ "path": "docs/backups.md", "heading": "Retencja" }],
+    "split": "development"
+  }
+]
 ```
 
-Tak samo można zmierzyć własną dokumentację. Wystarczy zapisać pytania w takiej postaci jak [te](evals/backstage/questions.json) i uruchomić `markdown-docs-mcp eval questions.json`.
+```sh
+uvx markdown-docs-mcp eval questions.json
+```
 
-## Ograniczenia
-
-- Pełna odpowiedź może wymagać drugiego dokumentu, którego agent nie otworzy, bo pierwsze fragmenty wyglądają na wystarczające. W prywatnym teście wcześniejszej wersji agenci odpowiadali na 24 pytania o jedną dokumentację. Z wyszukiwarką zużywali o 38% mniej tokenów (mediana sesji), ale dali 20 pełnych odpowiedzi, a bez niej, pracując na samych plikach, 22. Dlatego w tamtym projekcie wyszukiwarka pozostała wyłączona.
-- Brak ostrzeżenia `WEAK MATCH` niczego nie gwarantuje. Gdy dokumentacja opisuje temat, ale pomija szczegół, o który pyta agent, wynik zwykle wygląda tak samo wiarygodnie jak każdy inny.
-- W językach zapisywanych bez odstępów, takich jak chiński, japoński i tajski, cała fraza liczy się jako jedno słowo, więc wyszukiwanie działa słabo.
-- Serwer trzyma całą wczytaną dokumentację w pamięci. Zajmuje około 100 MB przy projekcie przeciętnej wielkości i 300 MB przy angielskiej dokumentacji Kubernetesa z blogiem, czyli przy 2588 dokumentach.
+Pusta lista `answers` oznacza, że w dokumentacji nie ma odpowiedzi. Część pytań oznacz jako `"split": "held-out"` i sprawdź je dopiero po zakończeniu zmian w ustawieniach. Nowe pytania najlepiej brać z dziennika, w którym serwer zapisuje pytania agentów (ustawienie `log.file`).
 
 ## Podobne narzędzia
 
-Sam pomysł nie jest nowy. [qmd](https://github.com/tobi/qmd) ma też wektory i reranker, [gnosis-mcp](https://github.com/nicholasglazer/gnosis-mcp) korzysta z SQLite albo PostgreSQL, [doctree-mcp](https://github.com/joesaby/doctree-mcp) porusza się po drzewie nagłówków, a [grepnotes](https://github.com/LuthfiMirza/grepnotes) nie ma żadnych zależności. Ten projekt łączy cztery rzeczy: rodzaj dokumentu przy każdym fragmencie, wyraźne ostrzeżenie o słabym dopasowaniu, dopasowywanie odmienionych słów bez stemmera i pomiar na odłożonych pytaniach, który pokazuje także słabe wyniki tego narzędzia.
+Sam pomysł nie jest nowy. Pozostałych narzędzi z tabeli tutaj nie testowano. Opisano je na podstawie informacji, które były na ich stronach 24 grudnia 2026 r.
+
+| | Jak szuka | Modele | Indeks | Kiedy widzi nowy tekst | Jak oznacza nieaktualne dokumenty |
+|---|---|---|---|---|---|
+| **markdown-docs-mcp** | słowa i ich początki | brak | w pamięci | przy następnym pytaniu | rodzaj przy każdym fragmencie |
+| [qmd](https://github.com/tobi/qmd) | słowa, wektory, reranker | lokalne, około 2 GB | SQLite | po `qmd update` i `qmd embed` | strona o tym nie wspomina |
+| [gnosis-mcp](https://github.com/nicholasglazer/gnosis-mcp) | słowa, opcjonalnie wektory i reranker | opcjonalne | SQLite albo PostgreSQL | po `ingest` albo w trybie watch | strona o tym nie wspomina |
+| [doctree-mcp](https://github.com/joesaby/doctree-mcp) | słowa, potem przechodzenie po drzewie nagłówków | brak | w pamięci | po wykryciu zmiany pliku albo przeładowaniu | wagi całych kolekcji |
+| [grepnotes](https://github.com/LuthfiMirza/grepnotes) | słowa | brak | plik JSON | przy następnym pytaniu | strona o tym nie wspomina |
+
+Gdy trzeba szukać według znaczenia, lepsze będzie narzędzie z wektorami. Ten serwer dodaje oznaczenie każdego dokumentu, ostrzeżenie o słabym dopasowaniu i opisany wyżej pomiar.
+
+## Ograniczenia
+
+- Agent może za bardzo zaufać fragmentom: pominąć drugi dokument, który uzupełnia odpowiedź, albo uznać, że w dokumentacji nic nie ma, choć tylko wyszukiwarka tego nie znalazła.
+- Na pytanie bez słów kluczowych serwer znajduje mniej.
+- W językach zapisywanych bez odstępów, takich jak chiński, japoński i tajski, cała fraza liczy się jako jedno słowo, więc wyszukiwanie działa słabo.
+- Pliki większe niż 10 MB są pomijane, o czym informuje `doctor`.
 
 ## Praca nad kodem
 
 ```sh
 uv sync
-uv run pytest                 # poniżej dziesięciu sekund
-uv run mypy && uv run ruff check .
+uv run pytest
+uv run mypy && uv run ruff check . && uv run ruff format --check .
 ```
 
-Moduły są wymienione w kolejności zależności i każdy korzysta tylko z wcześniejszych: [config](src/markdown_docs/config.py), [chunking](src/markdown_docs/chunking.py), [documents](src/markdown_docs/documents.py), [lexical](src/markdown_docs/lexical.py), [index](src/markdown_docs/index.py), [search](src/markdown_docs/search.py), [passages](src/markdown_docs/passages.py), [server](src/markdown_docs/server.py). Dokładna kolejność wyników dla piętnastu pytań i dokładna treść, którą dostaje agent, są zapisane w [tests/golden](tests/golden), więc każdą ich zmianę widać w diffie.
+Moduły są wymienione w kolejności zależności i każdy korzysta tylko z wcześniejszych: [config](src/markdown_docs/config.py), [chunking](src/markdown_docs/chunking.py), [documents](src/markdown_docs/documents.py), [lexical](src/markdown_docs/lexical.py), [index](src/markdown_docs/index.py), [search](src/markdown_docs/search.py), [passages](src/markdown_docs/passages.py), [question_log](src/markdown_docs/question_log.py), [server](src/markdown_docs/server.py). Dokładna kolejność wyników dla piętnastu pytań i dokładna treść, którą dostaje agent, są zapisane w [tests/golden](tests/golden), więc każdą ich zmianę widać w diffie. Sposób powtórzenia pomiarów jest opisany na początku plików [measure.py](evals/measure.py) i [sessions.py](evals/sessions.py).
 
 Kod napisali agenci kodujący według moich wymagań, a jego działanie sprawdzają testy i pomiary opisane wyżej.
 
-Licencja MIT.
+Projekt jest udostępniony na licencji MIT, a pytania użyte w pomiarze mają [osobną licencję](evals/NOTICE.md).

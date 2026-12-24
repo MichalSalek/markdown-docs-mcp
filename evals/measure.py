@@ -1,8 +1,9 @@
-"""Measure the search on the public questions and write RESULTS.md and results.json beside this file.
+"""Measure the search on the public questions.
 
-python evals/fetch.py                 # once: the documentation the questions are about
-uv run python evals/measure.py        # everything except the comparison with vectors, under a minute
-uv run --extra vectors python evals/measure.py --vectors    # also vectors: the first time about an hour on a CPU
+uv run python evals/fetch.py          # once: the documentation the questions are about
+uv run python evals/measure.py        # writes results.json, under a minute
+uv run --extra vectors python evals/measure.py --vectors    # writes vectors.json, half an hour on a CPU
+uv run python evals/report.py         # RESULTS.md and the charts of the README from these files
 """
 
 import argparse
@@ -11,14 +12,16 @@ import os
 import platform
 import random
 import shutil
+import sys
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from datetime import date
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 from markdown_docs import __version__, lexical
 from markdown_docs.cli import meaning_blend
@@ -27,7 +30,7 @@ from markdown_docs.documents import find_documents
 from markdown_docs.evaluation import SPLITS, Case, Report, evaluate, load_cases
 from markdown_docs.index import DocumentIndex, Snapshot
 from markdown_docs.search import Question, search
-from markdown_docs.vectors import MODEL
+from markdown_docs.vectors import MODEL, MeaningRanker
 
 FOLDER = Path(__file__).parent
 CORPORA = ("kubernetes", "backstage", "kubernetes-pl")
@@ -38,6 +41,8 @@ SMALL = 10  # documents of a small project
 KEYWORDS = {"all": None, "first two": 2, "none": 0}
 
 NORMAL = "words and their beginnings"
+WHOLE_WORDS = "whole words only"
+SMALL_PROJECTS = f"projects of {SMALL} documents"
 
 Ask = Callable[[Snapshot, Sequence[Case]], Report]
 
@@ -49,6 +54,7 @@ class Timing:
     first_read_seconds: float
     check_seconds: float  # looking for changes when there are none
     question_seconds: float
+    megabytes: int | None  # most memory the process used until then; None on Windows
 
 
 @dataclass(frozen=True)
@@ -59,28 +65,39 @@ class Row:
     report: Report
 
 
-def measure(corpus: str, vectors: bool) -> tuple[Timing, list[Row]]:
+def measure(corpus: str) -> dict[str, Any]:
     """Everything about one corpus. Runs in a process of its own, because one variant replaces a function."""
-    project = load_project(FOLDER / corpus / FILE_NAME)
-    cases = load_cases(FOLDER / corpus / "questions.json")
+    project, cases = load(corpus)
     documents = DocumentIndex(project)
     snapshot = documents.refresh()
     timing = time_questions(documents, cases)
     ask = partial(evaluate, settings=project.search)
     rows = [*compare(NORMAL, cases, lambda chosen: ask(snapshot, chosen))]
-    if vectors and corpus in WITH_VECTORS:
-        meaning = meaning_blend(1.0)
-        for share in SHARES:
-            blend = replace(meaning, weight=share)
-            answer = partial(ask, snapshot, blend=blend)
-            rows += compare(f"vectors, share {share:g}", cases, answer)
-    rows += compare(
-        f"projects of {SMALL} documents", cases, lambda chosen: ask_small_projects(project, chosen, ask)
-    )
+    rows += compare(SMALL_PROJECTS, cases, lambda chosen: ask_small_projects(project, chosen, ask))
     lexical.terms_of = lambda text: lexical.WORD.findall(lexical.fold(text))
     whole_words = DocumentIndex(project).refresh()
-    rows += compare("whole words only", cases, lambda chosen: ask(whole_words, chosen))
-    return timing, rows
+    rows += compare(WHOLE_WORDS, cases, lambda chosen: ask(whole_words, chosen))
+    return {"timing": asdict(timing), "answers": [asdict(row) for row in rows]}
+
+
+def measure_vectors(corpus: str) -> dict[str, Any]:
+    """The search mixed with a ranking by meaning, and what the vectors cost."""
+    project, cases = load(corpus)
+    snapshot = DocumentIndex(project).refresh()
+    meaning = meaning_blend(1.0)
+    assert isinstance(meaning.ranker, MeaningRanker)
+    started = time.perf_counter()
+    computed = meaning.ranker.prepare(snapshot)
+    seconds = round(time.perf_counter() - started)
+    rows: list[Row] = []
+    for share in SHARES:
+        ask = partial(evaluate, snapshot, settings=project.search, blend=replace(meaning, weight=share))
+        rows += compare(f"vectors, share {share:g}", cases, ask)
+    return {"vectors": {"computed": computed, "seconds": seconds}, "answers": [asdict(row) for row in rows]}
+
+
+def load(corpus: str) -> tuple[Project, list[Case]]:
+    return load_project(FOLDER / corpus / FILE_NAME), load_cases(FOLDER / corpus / "questions.json")
 
 
 def compare(variant: str, cases: Sequence[Case], ask: Callable[[Sequence[Case]], Report]) -> Iterator[Row]:
@@ -112,19 +129,12 @@ def ask_small_projects(project: Project, cases: Sequence[Case], ask: Ask) -> Rep
     return total(reports)
 
 
-def total(reports: Sequence[Report]) -> Report:
-    return Report(
-        answerable=sum(report.answerable for report in reports),
-        found=sum(report.found for report in reports),
-        with_section=sum(report.with_section for report in reports),
-        sections=sum(report.sections for report in reports),
-        listed=sum(report.listed for report in reports),
-        false_weak=sum(report.false_weak for report in reports),
-        reciprocal_ranks=sum(report.reciprocal_ranks for report in reports),
-        unanswerable=sum(report.unanswerable for report in reports),
-        caught=sum(report.caught for report in reports),
-        missed=[name for report in reports for name in report.missed],
-    )
+def total(reports: Iterable[Report]) -> Report:
+    together = Report()
+    for report in reports:
+        for name, value in vars(report).items():
+            setattr(together, name, getattr(together, name) + value)
+    return together
 
 
 def time_questions(documents: DocumentIndex, cases: list[Case]) -> Timing:
@@ -141,110 +151,49 @@ def time_questions(documents: DocumentIndex, cases: list[Case]) -> Timing:
         first_read_seconds=documents.refreshes[0].seconds,
         check_seconds=round(checked - started, 3),
         question_seconds=round((asked - checked) / len(cases), 4),
+        megabytes=most_memory(),
     )
 
 
-def times_table(timings: Mapping[str, Timing]) -> str:
-    lines = [
-        "| Documentation | Documents | Passages | First read | Check for changes | One question |",
-        "|---|---|---|---|---|---|",
-    ]
-    for corpus, timing in timings.items():
-        lines.append(
-            f"| {corpus} | {timing.documents} | {timing.passages} | {timing.first_read_seconds:.1f} s "
-            f"| {timing.check_seconds * 1000:.0f} ms | {timing.question_seconds * 1000:.1f} ms |"
-        )
-    return "\n".join(lines)
+def most_memory() -> int | None:
+    if sys.platform == "win32":
+        return None
+    import resource
+
+    used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return round(used * (1 if sys.platform == "darwin" else 1024) / 1_000_000)
 
 
-def answers_table(rows: Mapping[str, Sequence[Row]], split: str) -> str:
-    """One line for each way to search: the right document in the top five for every corpus, the rest together."""
-    columns = [
-        "Search",
-        "Keywords",
-        *rows,
-        "Together",
-        "At least named",
-        "Right section",
-        "Mean reciprocal rank",
-        "Answerable, called weak",
-        "No answer, called weak",
-    ]
-    lines = [f"| {' | '.join(columns)} |", "|---" * len(columns) + "|"]
-    chosen = ([row for row in of_corpus if row.split == split] for of_corpus in rows.values())
-    for group in zip(*chosen, strict=True):
-        all_of_them = total([row.report for row in group])
-        cells = [
-            group[0].variant,
-            group[0].keywords,
-            *(f"{row.report.found} of {row.report.answerable}" for row in group),
-            f"{all_of_them.found} of {all_of_them.answerable}",
-            f"{all_of_them.listed}",
-            f"{all_of_them.sections} of {all_of_them.with_section}",
-            f"{all_of_them.mean_reciprocal_rank:.2f}",
-            f"{all_of_them.false_weak}",
-            f"{all_of_them.caught} of {all_of_them.unanswerable}",
-        ]
-        lines.append(f"| {' | '.join(cells)} |")
-    return "\n".join(lines)
-
-
-def without_vectors(rows: Mapping[str, Sequence[Row]]) -> dict[str, list[Row]]:
-    return {corpus: [row for row in found if "vectors" not in row.variant] for corpus, found in rows.items()}
-
-
-def only_vectors(rows: Mapping[str, Sequence[Row]]) -> dict[str, list[Row]]:
-    """The normal search again beside the vectors, for the corpora that have them."""
+def about() -> dict[str, Any]:
     return {
-        corpus: [row for row in rows[corpus] if "vectors" in row.variant or row.variant == NORMAL]
-        for corpus in WITH_VECTORS
-    }
-
-
-def write_results(timings: Mapping[str, Timing], rows: Mapping[str, list[Row]]) -> str:
-    about = {
         "version": __version__,
         "date": date.today().isoformat(),
         "python": platform.python_version(),
         "system": platform.system(),
         "processors": os.cpu_count(),
     }
-    details = {
-        corpus: {"timing": asdict(timings[corpus]), "answers": [asdict(row) for row in rows[corpus]]}
-        for corpus in rows
-    }
-    (FOLDER / "results.json").write_text(json.dumps({"about": about, **details}, indent=1) + "\n")
-    parts = [
-        "# Results",
-        f"Written by `evals/measure.py`: {', '.join(f'{name} {value}' for name, value in about.items())}.",
-        "Together and the columns before it count the questions with the right document among the five passages.",
-    ]
-    for split in reversed(SPLITS):
-        parts += [f"## {split.capitalize()} questions", answers_table(without_vectors(rows), split)]
-    if any("vectors" in row.variant for found in rows.values() for row in found):
-        parts += [
-            "## Compared with vectors",
-            f"The same search mixed with a ranking by meaning ({MODEL}). Share 1 uses the meaning alone.",
-        ]
-        for split in reversed(SPLITS):
-            parts += [f"{split.capitalize()} questions:", answers_table(only_vectors(rows), split)]
-    parts += ["## Time", times_table(timings)]
-    text = "\n\n".join(parts)
-    (FOLDER / "RESULTS.md").write_text(text + "\n")
-    return text
+
+
+def write(file: Path, content: dict[str, Any]) -> None:
+    file.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8")
+    print(f"Wrote {file}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--vectors", action="store_true", help="compare with a ranking by meaning")
+    parser.add_argument(
+        "--vectors", action="store_true", help="only the comparison with a ranking by meaning"
+    )
     options = parser.parse_args()
+    if options.vectors:
+        found = {corpus: measure_vectors(corpus) for corpus in WITH_VECTORS}
+        write(FOLDER / "vectors.json", {"about": about() | {"model": MODEL}, "corpora": found})
+        return
     with ProcessPoolExecutor(len(CORPORA), max_tasks_per_child=1) as processes:
-        results = list(processes.map(partial(measure, vectors=options.vectors), CORPORA))
-    timings = {corpus: timing for corpus, (timing, _) in zip(CORPORA, results, strict=True)}
-    rows = {corpus: answers for corpus, (_, answers) in zip(CORPORA, results, strict=True)}
-    print(write_results(timings, rows))
+        found = dict(zip(CORPORA, processes.map(measure, CORPORA), strict=True))
+    write(FOLDER / "results.json", {"about": about(), "corpora": found})
 
 
 if __name__ == "__main__":

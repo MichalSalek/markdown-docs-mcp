@@ -6,6 +6,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -17,6 +18,7 @@ from mcp import Client, StdioServerParameters
 from markdown_docs import cli, starter
 from markdown_docs.cli import main
 from markdown_docs.config import FILE_NAME, load_project
+from markdown_docs.index import DocumentIndex
 
 
 @pytest.fixture
@@ -201,6 +203,21 @@ def test_letter_the_console_does_not_have_is_replaced(run, project: Path) -> Non
     environment = {**os.environ, "PYTHONIOENCODING": "ascii"}
     shown = subprocess.run(command, cwd=project, env=environment, check=True, capture_output=True, text=True)
     assert "Wybierz j?zyk polski." in shown.stdout
+
+
+def test_files_are_read_before_the_first_question(run, project: Path, monkeypatch) -> None:
+    run("init")
+    seen: list[DocumentIndex] = []
+
+    class Server:
+        def run(self, _: str) -> None:
+            deadline = time.monotonic() + 10
+            while not seen[0].refreshes and time.monotonic() < deadline:
+                time.sleep(0.01)
+
+    monkeypatch.setattr(cli, "build_server", lambda index, *_: seen.append(index) or Server())
+    run("serve")
+    assert seen[0].snapshot.files == 17
 
 
 def test_agent_talks_to_the_server_over_http(run, project: Path) -> None:

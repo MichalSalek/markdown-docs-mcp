@@ -3,7 +3,7 @@
   "mcp": {
     "docs": {
       "type": "local",
-      "command": ["uvx", "--from", "git+https://github.com/MichalSalek/markdown-docs-mcp", "markdown-docs-mcp", "serve"],
+      "command": ["uvx", "markdown-docs-mcp", "serve"],
       "enabled": true
     }
   }

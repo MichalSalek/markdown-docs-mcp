@@ -1,9 +1,11 @@
 """The command line: init, serve, search, eval, doctor."""
 
 import argparse
+import contextlib
 import json
 import shlex
 import sys
+import threading
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict
@@ -134,12 +136,20 @@ def run_init(options: argparse.Namespace) -> None:
 def run_serve(options: argparse.Namespace) -> None:
     project = project_of(options)
     log = QuestionLog(project.log.file, project.log.keep_days) if project.log else None
-    server = build_server(DocumentIndex(project), PACKAGE, partial(log.add, project.name) if log else None)
+    index = DocumentIndex(project)
+    server = build_server(index, PACKAGE, partial(log.add, project.name) if log else None)
+    threading.Thread(target=read_ahead, args=(index,), daemon=True).start()
     if options.http:
         # Stateless: a restart does not break agents that are already connected.
         server.run("streamable-http", host=HOST, port=options.http, stateless_http=True, json_response=True)
     else:
         server.run("stdio")
+
+
+def read_ahead(index: DocumentIndex) -> None:
+    """Read the files while the agent is still thinking, so that its first question does not wait for them."""
+    with contextlib.suppress(ConfigError):  # The first question reports it to the agent.
+        index.refresh()
 
 
 def run_search(options: argparse.Namespace) -> None:
