@@ -4,6 +4,7 @@ The server does not use it; evals/RESULTS.md says how it compares. Vectors are k
 file and addressed by the text they belong to, so a passage that only moved is not computed again.
 """
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -45,9 +46,15 @@ class MeaningRanker:
             self._vectors = vectors if self._vectors is None else np.concatenate([self._vectors, vectors])
             for key, _ in batch:
                 self._rows[key] = len(self._rows)
-            self._file.parent.mkdir(parents=True, exist_ok=True)
-            np.savez(self._file, keys=np.array(list(self._rows)), vectors=self._vectors)
+            self._write(self._vectors)
         return len(missing)
+
+    def _write(self, vectors: npt.NDArray[np.float32]) -> None:
+        """Replace the file in one step: another process may be reading it."""
+        self._file.parent.mkdir(parents=True, exist_ok=True)
+        unfinished = self._file.with_name(f"{os.getpid()}.npz")
+        np.savez(unfinished, keys=np.array(list(self._rows)), vectors=vectors)
+        unfinished.replace(self._file)
 
     def scores(self, snapshot: Snapshot, query: str) -> Scores:
         self.prepare(snapshot)

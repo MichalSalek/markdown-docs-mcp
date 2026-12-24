@@ -5,11 +5,12 @@ from collections.abc import Callable
 from typing import Annotated, NamedTuple
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BeforeValidator
 
 from . import __version__
-from .config import Kind, Language, Project
+from .config import ConfigError, Kind, Language, Project
 from .index import DocumentIndex
 from .passages import KIND_MEANINGS, WEAK_MATCH, place, write_answer
 from .question_log import AskedQuestion
@@ -65,7 +66,11 @@ def build_server(
     def search_docs(query: str, keywords: str = "", limit: int = 5, kind: KindOrEmpty = None) -> str:
         started = time.perf_counter()
         question = Question(query, keywords, kind, min(max(limit, 1), MOST_PASSAGES))
-        result = search(index.refresh(), question, index.project.search)
+        try:
+            snapshot = index.refresh()
+        except ConfigError as error:
+            raise ToolError(str(error)) from None  # The agent sees the words of this error, and of no other.
+        result = search(snapshot, question, index.project.search)
         answer = write_answer(result)
         if record:
             places = tuple(place(hit.passage) for hit in answer.shown)

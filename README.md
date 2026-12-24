@@ -58,7 +58,7 @@ The two documents disagree about the number of days. The label in the first line
 
 ## How it decides
 
-**Which files.** Everything that git tracks or would add, so the ignore rules you already have apply. Repositories inside the folder and submodules are included, links are not followed. When git refuses to list a repository, the server says so and stops, because it could not tell the ignored files apart. A folder that is no repository is searched whole, without its hidden and generated folders.
+**Which files.** Everything that git tracks or would add, so the ignore rules you already have apply. Repositories inside the folder and submodules are included, links are not followed. When git refuses to list a repository, the answer is that message instead of passages, because the ignored files could not be told apart. A folder that is no repository is searched whole, without its hidden and generated folders.
 
 **When it reads them.** When a question arrives. The server compares sizes and times of the files, reads the changed ones and answers from an immutable snapshot, so a sentence added a second ago is found and two questions at once never see half of a change. Without questions it does nothing.
 
@@ -101,7 +101,7 @@ There are [examples](examples) for one repository, a monorepo and several reposi
 
 ## Does it find the right document?
 
-Measured on 76 questions with a known answer and 15 without one, about the documentation of [Kubernetes](https://github.com/kubernetes/website) in English and Polish and of [Backstage](https://github.com/backstage/backstage). A language model wrote the questions from randomly drawn sections without seeing any search results. Another one wrote the keywords, the way an agent does, without opening the documentation. Settings were chosen on the development half and on questions about two private projects.
+Measured on 76 questions with a known answer and 15 without one, about the documentation of [Kubernetes](https://github.com/kubernetes/website) in English and Polish and of [Backstage](https://github.com/backstage/backstage). A language model wrote the questions from randomly drawn sections without seeing any search results. Another one wrote the keywords, the way an agent does, without opening the documentation. Half of the questions were held out. Settings were chosen on the other half and on questions about two private projects.
 
 | | Held-out questions | Development questions |
 |---|---|---|
@@ -116,13 +116,15 @@ What the numbers say:
 
 - **Keywords do most of the work.** With them even a search for whole words alone finds all 76 documents. Both projects are famous, so the model that wrote the keywords knew their vocabulary. In a private documentation expect less: on 238 questions about two private projects, mostly in Polish, an agent's question finds the right document for 227.
 - **Beginnings of words** help the question alone, most of all in Polish: 14 of 16 documents instead of 10.
-- **The weak match** does not disturb good answers, and it misses most questions without an answer. In projects of ten documents it catches 8 of 15, in the three large ones 2 of 15. Other signals were tried while it was built, such as the share of the question found in the passage or the distance to the next results, and none separated the two groups better.
+- **The weak match** never appeared on a question with keywords that has an answer, and it misses most questions that have none. In projects of ten documents it catches 8 of 15, in the three large ones 2 of 15. Other signals were tried while it was built, such as the share of the question found in the passage or the distance to the next results, and none separated the two groups better.
+- **Vectors did not help.** On the two Kubernetes documentations, 46 questions, the search by words finds 46 documents with keywords and 43 without. Mixed with a ranking by meaning (E5-small, share 0.3) it finds 45 and 41, although without keywords the right document then stands a little higher. The ranking by meaning alone finds 37. It also needs about half an hour for the first reading on a CPU, against four seconds.
 
 The full tables, with times, are in [evals/RESULTS.md](evals/RESULTS.md). To repeat them:
 
 ```sh
 uv run python evals/fetch.py
-uv run python evals/measure.py
+uv run python evals/measure.py                              # under a minute
+uv run --extra vectors python evals/measure.py --vectors    # the comparison with vectors as well, half an hour
 ```
 
 The same measurement works for your own documentation. Write questions in the shape of [these](evals/backstage/questions.json) and run `markdown-docs-mcp eval questions.json`.

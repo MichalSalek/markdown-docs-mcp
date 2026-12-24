@@ -10,9 +10,9 @@
   "timing": {
    "documents": 2588,
    "passages": 31333,
-   "first_read_seconds": 5.826,
-   "check_seconds": 0.118,
-   "question_seconds": 0.0049
+   "first_read_seconds": 3.614,
+   "check_seconds": 0.069,
+   "question_seconds": 0.0035
   },
   "answers": [
    {
@@ -120,6 +120,358 @@
      "unanswerable": 4,
      "caught": 1,
      "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 14,
+     "with_section": 14,
+     "sections": 11,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 13.5,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-02"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 14,
+     "with_section": 14,
+     "sections": 8,
+     "listed": 14,
+     "false_weak": 0,
+     "reciprocal_ranks": 12.25,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-01"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 14,
+     "false_weak": 0,
+     "reciprocal_ranks": 11.666666666666668,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-01",
+      "k8s-02"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 15,
+     "with_section": 14,
+     "sections": 12,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 13.75,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 15,
+     "with_section": 14,
+     "sections": 12,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 12.333333333333332,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 9,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 11.0,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-21",
+      "k8s-30"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 14,
+     "with_section": 14,
+     "sections": 11,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 13.0,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-02"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 11.833333333333332,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-01",
+      "k8s-02"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 12,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 11.0,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-01",
+      "k8s-02",
+      "k8s-22"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 15,
+     "with_section": 14,
+     "sections": 12,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 13.7,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 15,
+     "with_section": 14,
+     "sections": 12,
+     "listed": 15,
+     "false_weak": 0,
+     "reciprocal_ranks": 12.500000000000002,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 9,
+     "listed": 14,
+     "false_weak": 0,
+     "reciprocal_ranks": 11.5,
+     "unanswerable": 4,
+     "caught": 1,
+     "missed": [
+      "k8s-21",
+      "k8s-30"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 11,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 12,
+     "false_weak": 2,
+     "reciprocal_ranks": 8.666666666666666,
+     "unanswerable": 4,
+     "caught": 2,
+     "missed": [
+      "k8s-02",
+      "k8s-07",
+      "k8s-10",
+      "k8s-22"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 11,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 12,
+     "false_weak": 2,
+     "reciprocal_ranks": 8.666666666666666,
+     "unanswerable": 4,
+     "caught": 2,
+     "missed": [
+      "k8s-02",
+      "k8s-07",
+      "k8s-10",
+      "k8s-22"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 11,
+     "with_section": 14,
+     "sections": 7,
+     "listed": 12,
+     "false_weak": 2,
+     "reciprocal_ranks": 8.666666666666666,
+     "unanswerable": 4,
+     "caught": 2,
+     "missed": [
+      "k8s-02",
+      "k8s-07",
+      "k8s-10",
+      "k8s-22"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 10,
+     "listed": 14,
+     "false_weak": 1,
+     "reciprocal_ranks": 12.5,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": [
+      "k8s-11",
+      "k8s-30"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 10,
+     "listed": 14,
+     "false_weak": 1,
+     "reciprocal_ranks": 12.5,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": [
+      "k8s-11",
+      "k8s-30"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 15,
+     "found": 13,
+     "with_section": 14,
+     "sections": 10,
+     "listed": 14,
+     "false_weak": 1,
+     "reciprocal_ranks": 12.5,
+     "unanswerable": 4,
+     "caught": 0,
+     "missed": [
+      "k8s-11",
+      "k8s-30"
+     ]
     }
    },
    {
@@ -341,9 +693,9 @@
   "timing": {
    "documents": 799,
    "passages": 52973,
-   "first_read_seconds": 5.363,
-   "check_seconds": 0.043,
-   "question_seconds": 0.0065
+   "first_read_seconds": 3.711,
+   "check_seconds": 0.029,
+   "question_seconds": 0.0047
   },
   "answers": [
    {
@@ -690,9 +1042,9 @@
   "timing": {
    "documents": 86,
    "passages": 588,
-   "first_read_seconds": 0.147,
-   "check_seconds": 0.069,
-   "question_seconds": 0.0013
+   "first_read_seconds": 0.128,
+   "check_seconds": 0.053,
+   "question_seconds": 0.001
   },
   "answers": [
    {
@@ -802,6 +1154,341 @@
      "unanswerable": 0,
      "caught": 0,
      "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 8,
+     "false_weak": 0,
+     "reciprocal_ranks": 8.0,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 8,
+     "false_weak": 1,
+     "reciprocal_ranks": 6.7,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 5,
+     "sections": 4,
+     "listed": 8,
+     "false_weak": 2,
+     "reciprocal_ranks": 5.833333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-13"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 0,
+     "reciprocal_ranks": 5.916666666666667,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 2,
+     "reciprocal_ranks": 4.366666666666666,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-08"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.3",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 5,
+     "reciprocal_ranks": 4.616666666666666,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 8,
+     "false_weak": 0,
+     "reciprocal_ranks": 7.333333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 8,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 8,
+     "false_weak": 1,
+     "reciprocal_ranks": 6.7,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": []
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 8,
+     "false_weak": 2,
+     "reciprocal_ranks": 5.833333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-13"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 0,
+     "reciprocal_ranks": 5.75,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-08"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 6,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 2,
+     "reciprocal_ranks": 5.25,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-07",
+      "pl-08"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 0.5",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 6,
+     "with_section": 4,
+     "sections": 2,
+     "listed": 8,
+     "false_weak": 5,
+     "reciprocal_ranks": 4.75,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-07",
+      "pl-08"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 7,
+     "false_weak": 1,
+     "reciprocal_ranks": 6.0,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-13"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 7,
+     "false_weak": 2,
+     "reciprocal_ranks": 6.0,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-13"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "development",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 7,
+     "with_section": 5,
+     "sections": 5,
+     "listed": 7,
+     "false_weak": 2,
+     "reciprocal_ranks": 6.0,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-13"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "all",
+    "report": {
+     "answerable": 8,
+     "found": 6,
+     "with_section": 4,
+     "sections": 3,
+     "listed": 6,
+     "false_weak": 1,
+     "reciprocal_ranks": 4.333333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-08",
+      "pl-16"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "first two",
+    "report": {
+     "answerable": 8,
+     "found": 6,
+     "with_section": 4,
+     "sections": 3,
+     "listed": 6,
+     "false_weak": 3,
+     "reciprocal_ranks": 4.333333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-08",
+      "pl-16"
+     ]
+    }
+   },
+   {
+    "variant": "vectors, share 1",
+    "split": "held-out",
+    "keywords": "none",
+    "report": {
+     "answerable": 8,
+     "found": 6,
+     "with_section": 4,
+     "sections": 3,
+     "listed": 6,
+     "false_weak": 6,
+     "reciprocal_ranks": 4.333333333333333,
+     "unanswerable": 0,
+     "caught": 0,
+     "missed": [
+      "pl-08",
+      "pl-16"
+     ]
     }
    },
    {

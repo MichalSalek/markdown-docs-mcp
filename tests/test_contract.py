@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 
 import anyio
@@ -75,6 +76,20 @@ def test_server_says_its_version(server) -> None:
             return client.server_info.version
 
     assert anyio.run(version) == __version__
+
+
+def test_agent_learns_why_the_files_cannot_be_listed(server, corpus: Path) -> None:
+    shutil.rmtree(corpus / ".git")
+    (corpus / ".git").write_text("gitdir: /nowhere\n", encoding="utf-8")
+
+    async def ask() -> tuple[bool, str]:
+        async with Client(server) as client:
+            result = await client.call_tool("search_docs", {"query": "deposit"})
+            return result.is_error, result.content[0].text
+
+    failed, message = anyio.run(ask)
+    assert failed
+    assert "is a git repository, but its files cannot be listed: fatal: " in message
 
 
 def test_unknown_kind_is_refused_and_the_question_is_required(server) -> None:
