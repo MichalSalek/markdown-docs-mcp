@@ -37,7 +37,7 @@ content = {content}
 language = "any"              # "en" or "pl" tells the agent which language to ask in
 
 # [log]                       # questions of the agents, kept on this machine; off until you name a file
-# file = ".markdown-docs/questions.sqlite"
+# file = ".markdown-docs/questions.sqlite"     # add the folder to .gitignore
 # keep_days = 90
 """
 

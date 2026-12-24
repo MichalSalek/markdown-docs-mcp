@@ -1,6 +1,7 @@
 """The optional log of questions."""
 
 import sqlite3
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -55,6 +56,12 @@ def test_many_threads_write_to_one_log(tmp_path: Path, caplog) -> None:
         list(threads.map(lambda number: log.add(str(number), ASKED), range(200)))
     assert len(rows(file, "project")) == 200
     assert not caplog.records
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such permission")
+def test_only_the_owner_may_read_the_log(tmp_path: Path) -> None:
+    QuestionLog(tmp_path / "questions.sqlite", keep_days=30)
+    assert (tmp_path / "questions.sqlite").stat().st_mode & 0o777 == 0o600
 
 
 def test_place_that_cannot_be_used_is_named(tmp_path: Path) -> None:

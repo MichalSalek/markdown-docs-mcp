@@ -4,12 +4,13 @@ Settings are chosen on the `development` questions. The `held-out` ones say how 
 lose that value once somebody has tuned anything after seeing their results.
 """
 
-import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, NotRequired, TypedDict, cast, get_args
+from typing import Literal, NotRequired, TypedDict, get_args
+
+from pydantic import TypeAdapter, ValidationError
 
 from .config import ConfigError, SearchSettings
 from .index import Snapshot
@@ -32,6 +33,9 @@ class Entry(TypedDict):
     keywords: NotRequired[str]
     answers: list[Place]  # empty when the documentation does not say
     split: Split
+
+
+ENTRIES = TypeAdapter(list[Entry])
 
 
 @dataclass(frozen=True)
@@ -73,12 +77,14 @@ class Report:
 
 def load_cases(file: Path) -> list[Case]:
     try:
-        entries = cast("list[Entry]", json.loads(file.read_text(encoding="utf-8-sig")))
-        return [read_case(entry) for entry in entries]
+        entries = ENTRIES.validate_json(file.read_bytes())
     except FileNotFoundError:
         raise ConfigError(f"There is no file with questions at {file}") from None
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise ConfigError(f"{file} does not have the expected shape: {error!r}") from None
+    except ValidationError as error:
+        first = error.errors()[0]
+        place = ", ".join(str(part) for part in first["loc"]) or "the file"
+        raise ConfigError(f"{file} does not have the expected shape: {place}: {first['msg']}") from None
+    return [read_case(entry) for entry in entries]
 
 
 def read_case(entry: Entry) -> Case:

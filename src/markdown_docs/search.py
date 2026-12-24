@@ -12,7 +12,7 @@ from .config import KINDS, Kind, SearchSettings
 from .index import Passage, Snapshot
 from .lexical import Scores
 
-RANKED = 100  # passages considered after scoring
+BLENDED = 100  # passages of each ranking that take part in a blend
 FURTHER = 5  # documents named after the passages, without their text
 RANK_CONSTANT = 60  # usual in reciprocal rank fusion: neighbouring places differ little from each other
 # A short question is answered when one passage contains nearly all of it, whatever its score.
@@ -63,7 +63,7 @@ def search(
     ranking = rank(snapshot, question, settings, words)
     if blend:
         other = rank(snapshot, question, settings, blend.ranker.scores(snapshot, question.text))
-        ranking = fuse([ranking, other], [1 - blend.weight, blend.weight])
+        ranking = fuse([ranking[:BLENDED], other[:BLENDED]], [1 - blend.weight, blend.weight])
     return present(snapshot, question, settings, ranking)
 
 
@@ -73,15 +73,17 @@ def word_scores(snapshot: Snapshot, question: Question) -> Scores:
 
 
 def rank(snapshot: Snapshot, question: Question, settings: SearchSettings, scores: Scores) -> list[int]:
-    """Positions of the best passages, after the document kinds are weighted and unwanted ones left out."""
-    weights = np.array([settings.kind_weight(kind) for kind in KINDS], dtype=np.float32)
-    weighted = scores * weights[snapshot.kinds]
-    if question.kind:
-        weighted[snapshot.kinds != KINDS.index(question.kind)] = 0
+    """Positions of all passages with a score, best first, after the document kinds are weighted."""
+    if question.kind:  # Within one kind its weight changes nothing, and a weight of 0 must not hide it.
+        weighted = np.where(snapshot.kinds == KINDS.index(question.kind), scores, 0)
+    else:
+        weights = np.array([settings.kind_weight(kind) for kind in KINDS], dtype=np.float32)
+        weighted = scores * weights[snapshot.kinds]
     if question.ignored_paths:
         weighted[[passage.path in question.ignored_paths for passage in snapshot.passages]] = 0
-    best = np.argsort(-weighted, kind="stable")[:RANKED]
-    return [int(position) for position in best if weighted[position] > 0]
+    best = np.argsort(-weighted, kind="stable")[: np.count_nonzero(weighted > 0)]
+    positions: list[int] = best.tolist()
+    return positions
 
 
 def fuse(rankings: Sequence[Sequence[int]], weights: Sequence[float]) -> list[int]:

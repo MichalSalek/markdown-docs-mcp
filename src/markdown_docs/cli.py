@@ -12,6 +12,7 @@ from importlib.util import find_spec
 from io import TextIOWrapper
 from pathlib import Path
 
+from . import __version__
 from .config import FILE_NAME, KINDS, ConfigError, Project, find_config, load_project
 from .documents import Skipped, matches, skipped_documents
 from .evaluation import SPLITS, Report, answers_without_a_document, evaluate, load_cases
@@ -22,6 +23,8 @@ from .search import Blend, Question, search
 from .server import build_server
 from .starter import PACKAGE, client_entries, launch_command, write_config
 
+HOST = "127.0.0.1"  # there is no login, so nobody outside this computer may connect
+REPLACED = "\ufffd"  # what an undecodable byte becomes
 SHOWN = 10  # documents named in one list of the doctor
 
 
@@ -41,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=PACKAGE, description="Search the Markdown documentation of a project, also from a coding agent."
     )
+    parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
     init = commands.add_parser("init", help=f"write {FILE_NAME} and show how to connect a coding agent")
@@ -51,7 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     serve = commands.add_parser("serve", help="answer a coding agent over MCP; the agent starts this itself")
     serve.add_argument(
-        "--http", type=port, metavar="PORT", help="listen on 127.0.0.1 instead of standard input"
+        "--http",
+        type=port,
+        metavar="PORT",
+        help="serve http://127.0.0.1:PORT/mcp instead of standard input; without a login",
     )
     serve.set_defaults(run=run_serve)
 
@@ -64,10 +71,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     measure = commands.add_parser("eval", help="measure the search on questions with known answers")
     measure.add_argument("questions", type=Path, help="JSON file with the questions")
-    measure.add_argument("--split", choices=SPLITS, default="development")
+    measure.add_argument(
+        "--split", choices=SPLITS, default="development", help="which half to ask (default: development)"
+    )
     measure.add_argument("--without-keywords", action="store_true", help="ask with the question alone")
     measure.add_argument(
-        "--vectors", type=float, default=0.0, metavar="SHARE", help="share of a ranking by meaning, 0 to 1"
+        "--vectors", type=share, default=0.0, metavar="SHARE", help="share of a ranking by meaning, 0 to 1"
     )
     measure.add_argument(
         "--ignore",
@@ -87,6 +96,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def share(text: str) -> float:
+    try:
+        number = float(text)
+    except ValueError:
+        number = -1
+    if not 0 <= number <= 1:
+        raise argparse.ArgumentTypeError("the share has to be a number from 0 to 1")
+    return number
+
+
 def port(text: str) -> int:
     if text.isdecimal() and 0 < int(text) < 65536:
         return int(text)
@@ -99,6 +118,8 @@ def project_of(options: argparse.Namespace) -> Project:
 
 def run_init(options: argparse.Namespace) -> None:
     folder = options.folder.resolve()
+    if not folder.is_dir():
+        raise ConfigError(f"There is no folder {folder}")
     file = folder / FILE_NAME
     if file.exists():
         print(f"{file} is already there and stays as it is.")
@@ -116,7 +137,7 @@ def run_serve(options: argparse.Namespace) -> None:
     server = build_server(DocumentIndex(project), PACKAGE, partial(log.add, project.name) if log else None)
     if options.http:
         # Stateless: a restart does not break agents that are already connected.
-        server.run("streamable-http", port=options.http, stateless_http=True, json_response=True)
+        server.run("streamable-http", host=HOST, port=options.http, stateless_http=True, json_response=True)
     else:
         server.run("stdio")
 
@@ -130,6 +151,8 @@ def run_search(options: argparse.Namespace) -> None:
 def run_eval(options: argparse.Namespace) -> None:
     project = project_of(options)
     cases = [case for case in load_cases(options.questions) if case.split == options.split]
+    if not cases:
+        raise ConfigError(f"{options.questions} has no {options.split} questions")
     snapshot = DocumentIndex(project).refresh()
     if missing := answers_without_a_document(snapshot, cases):
         print(f"The answer to these questions names a document that is not searched: {', '.join(missing)}")
@@ -145,12 +168,12 @@ def run_eval(options: argparse.Namespace) -> None:
     print(json.dumps(asdict(report)) if options.json else describe_report(report))
 
 
-def meaning_blend(share: float) -> Blend:
+def meaning_blend(weight: float) -> Blend:
     if not find_spec("sentence_transformers"):
         raise ConfigError(f"Vectors need the extra packages of {PACKAGE}[vectors]; see the README")
     from .vectors import MeaningRanker
 
-    return Blend(MeaningRanker(Path.home() / ".cache" / PACKAGE), share)
+    return Blend(MeaningRanker(Path.home() / ".cache" / PACKAGE), weight)
 
 
 def describe_report(report: Report) -> str:
@@ -175,12 +198,20 @@ def run_doctor(options: argparse.Namespace) -> None:
     print(count_documents(snapshot))
     if index.refreshes:
         print(f"Reading all of them took {index.refreshes[-1].seconds} s; later only changed files are read.")
-    print(f"Questions are kept in {project.log.file}" if project.log else "Questions are not kept.")
+    if project.log:
+        QuestionLog(
+            project.log.file, project.log.keep_days
+        )  # fails here instead of when the agent starts the server
+        print(f"Questions are kept in {project.log.file}")
+    else:
+        print("Questions are not kept.")
     for kind in ("history", "content"):
         paths = {passage.path for passage in snapshot.passages if passage.kind == kind}
         print_some(f"{kind.capitalize()}:", sorted(paths))
     skipped = skipped_documents(project)
     print_some("Skipped:", [f"{item.path} ({item.reason})" for item in skipped])
+    damaged = {passage.path for passage in snapshot.passages if REPLACED in passage.text}
+    print_some("Not UTF-8, so some words cannot be found:", sorted(damaged))
     print_unused_patterns(project, snapshot, skipped)
     if snapshot.passages:
         sample = Question(" ".join(snapshot.passages[0].headings) or snapshot.passages[0].path, limit=1)

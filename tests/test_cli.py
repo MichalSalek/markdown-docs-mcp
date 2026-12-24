@@ -6,6 +6,8 @@ import shutil
 import socket
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import anyio
@@ -122,6 +124,24 @@ def test_eval_measures_one_split(run, project: Path) -> None:
     assert "missed: a" in run("eval", "questions.json", "--ignore", "docs/deposits.md")
 
 
+def test_eval_without_questions_of_that_half_says_so(run, project: Path, capsys) -> None:
+    run("init")
+    (project / "questions.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        run("eval", "questions.json", "--split", "held-out")
+    assert "questions.json has no held-out questions" in capsys.readouterr().err
+
+
+def test_doctor_checks_the_log_and_damaged_files(run, project: Path, capsys) -> None:
+    (project / "docs/old.md").write_bytes("# Zasady\n\nz\u0142oty\n".encode("cp1250"))
+    run("init")
+    assert "Not UTF-8, so some words cannot be found:\n  docs/old.md" in run("doctor")
+    (project / FILE_NAME).write_text('[log]\nfile = "docs"\n', encoding="utf-8")
+    with pytest.raises(SystemExit):
+        run("doctor")
+    assert "The questions cannot be kept in" in capsys.readouterr().err
+
+
 def test_doctor_explains_what_is_searched(run, project: Path) -> None:
     (project / "link.md").symlink_to(project / "README.md")
     (project / FILE_NAME).write_text(
@@ -144,6 +164,19 @@ def test_long_lists_of_the_doctor_are_cut(run, project: Path, write) -> None:
     assert "  docs/archive/07.md\n  and 5 more\n" in run("doctor")
 
 
+def test_init_needs_a_folder(run, tmp_path: Path, capsys) -> None:
+    with pytest.raises(SystemExit):
+        run("init", str(tmp_path / "nowhere"))
+    assert "There is no folder" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("share", ["30", "-1", "x"])
+def test_impossible_share_is_refused(run, share: str, capsys) -> None:
+    with pytest.raises(SystemExit):
+        run("eval", "questions.json", "--vectors", share)
+    assert "the share has to be a number from 0 to 1" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("port", ["0", "99999", "x"])
 def test_impossible_port_is_refused(run, port: str, capsys) -> None:
     with pytest.raises(SystemExit):
@@ -153,7 +186,8 @@ def test_impossible_port_is_refused(run, port: str, capsys) -> None:
 
 def test_vectors_without_their_packages_say_what_is_missing(run, project: Path, monkeypatch, capsys) -> None:
     run("init")
-    (project / "questions.json").write_text("[]", encoding="utf-8")
+    question = '[{"id": "a", "question": "When?", "answers": [], "split": "development"}]'
+    (project / "questions.json").write_text(question, encoding="utf-8")
     monkeypatch.setattr(cli, "find_spec", lambda _: None)
     with pytest.raises(SystemExit):
         run("eval", "questions.json", "--vectors", "0.3")
@@ -189,6 +223,15 @@ def test_agent_talks_to_the_server_over_http(run, project: Path) -> None:
     server = subprocess.Popen(command, cwd=project)
     try:
         assert "docs/deposits.md:10-13 | current" in anyio.run(ask)
+        # A page in the browser that points its own name at this computer must not get an answer.
+        json_headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+        for header in ({"Host": "evil.example"}, {"Origin": "https://evil.example"}):
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{port}/mcp", b"{}", header | json_headers, method="POST"
+            )
+            with pytest.raises(urllib.error.HTTPError) as refused:
+                urllib.request.urlopen(request)
+            assert refused.value.code in (403, 421)
     finally:
         server.terminate()
         server.wait(10)

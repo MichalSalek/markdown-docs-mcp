@@ -74,10 +74,19 @@ def test_file_with_questions(tmp_path: Path) -> None:
     assert second == Case("b", "What?")
 
 
-@pytest.mark.parametrize("text", ["not JSON", '[{"id": "a"}]', "[1]"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "not JSON",
+        "\xff",
+        '[{"id": "a"}]',
+        "[1]",
+        '[{"id": "a", "question": 5, "answers": [], "split": "development"}]',
+    ],
+)
 def test_wrong_file_is_named(tmp_path: Path, text: str) -> None:
     file = tmp_path / "questions.json"
-    file.write_text(text, encoding="utf-8")
+    file.write_text(text, encoding="latin-1")
     with pytest.raises(ConfigError, match=r"questions.json does not have the expected shape"):
         load_cases(file)
     with pytest.raises(ConfigError, match="There is no file with questions at"):

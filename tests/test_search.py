@@ -30,6 +30,23 @@ def test_document_in_force_comes_before_the_other_kinds(make_index, kind: str) -
     assert paths(ask(index, "When is the deposit released?", kind=kind)) == ["a/other.md"]
 
 
+def test_kind_with_weight_zero_is_still_found_when_it_is_asked_for(make_index) -> None:
+    index = make_index(
+        {"a/old.md": DEPOSITS.format("two")}, kinds=KindRules(history=("a/**",)), history_weight=0
+    )
+    assert paths(ask(index, "deposit released")) == []
+    assert paths(ask(index, "deposit released", kind="history")) == ["a/old.md"]
+
+
+def test_many_passages_of_one_document_do_not_hide_the_next_one(make_index) -> None:
+    log = "# Log\n" + "".join(f"\n## Entry {n}\nDeposit released, deposit released.\n" for n in range(300))
+    files = {
+        "log.md": log,
+        "rule.md": "# Rule\n\nA deposit, among many other things that are described here.\n",
+    }
+    assert "rule.md" in paths(ask(make_index(files), "deposit released"))
+
+
 def test_equal_weights_leave_the_order_to_the_words(make_index) -> None:
     files = {"a/other.md": DEPOSITS.format("two"), "b/rule.md": DEPOSITS.format("thirty-three")}
     index = make_index(files, kinds=KindRules(history=("a/**",)), history_weight=1)

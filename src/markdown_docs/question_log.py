@@ -33,6 +33,7 @@ class QuestionLog:
         self._lock = threading.Lock()
         try:
             file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch(mode=0o600)  # Nobody else on this computer needs to read the questions.
             # Two sessions may write to one file; the answer should not wait long for the other one.
             self._database = sqlite3.connect(file, timeout=1, check_same_thread=False)
             with self._database:

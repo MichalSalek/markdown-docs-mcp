@@ -5,6 +5,7 @@ file and addressed by the text they belong to, so a passage that only moved is n
 """
 
 import os
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -15,20 +16,20 @@ from .index import Snapshot
 from .lexical import Scores
 
 MODEL = "intfloat/multilingual-e5-small"
+REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"  # so that a measurement can be repeated
 CANDIDATES = 400  # passages that get a score; the others count as not found
 BATCH = 1024  # passages computed between two writes to the disk
 
 
 class MeaningRanker:
-    def __init__(self, folder: Path, model: str = MODEL) -> None:
-        self._model_name = model
+    def __init__(self, folder: Path) -> None:
         self._model: Any = None  # loaded on first use: it takes seconds and hundreds of megabytes
-        self._file = folder / f"{model.rpartition('/')[2]}.npz"
+        self._file = folder / f"{MODEL.rpartition('/')[2]}.npz"
         self._rows: dict[str, int] = {}
         self._vectors: npt.NDArray[np.float32] | None = None
         self._queries: dict[str, npt.NDArray[np.float32]] = {}
         if self._file.exists():
-            with np.load(self._file) as stored:
+            with np.load(self._file, allow_pickle=False) as stored:
                 self._rows = {key: row for row, key in enumerate(stored["keys"].tolist())}
                 self._vectors = stored["vectors"]
 
@@ -72,15 +73,16 @@ class MeaningRanker:
     def _embed(self, texts: list[str]) -> npt.NDArray[np.float32]:
         """The prefixes `passage:` and `query:` are part of how E5 models were trained."""
         if self._model is None:
-            self._model = load_model(self._model_name)
+            self._model = load_model()
         vectors: npt.NDArray[np.float32] = self._model.encode(texts, normalize_embeddings=True)
         return vectors
 
 
-def load_model(name: str) -> Any:
+def load_model() -> Any:
     from sentence_transformers import SentenceTransformer
 
+    load = partial(SentenceTransformer, MODEL, revision=REVISION, device="cpu")
     try:
-        return SentenceTransformer(name, device="cpu", local_files_only=True)
+        return load(local_files_only=True)
     except OSError:  # First use: download it once.
-        return SentenceTransformer(name, device="cpu")
+        return load()

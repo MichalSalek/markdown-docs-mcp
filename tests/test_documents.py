@@ -113,6 +113,54 @@ def test_repository_that_git_refuses_never_shows_its_ignored_files(root: Path) -
         found(root / "docs")
 
 
+def test_git_that_fails_without_a_word_is_a_failure_too(root: Path, monkeypatch, tmp_path_factory) -> None:
+    git(root, "init")
+    silent = tmp_path_factory.mktemp("bin") / "git"
+    silent.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
+    silent.chmod(0o755)
+    monkeypatch.setattr(documents, "GIT", (str(silent),))
+    with pytest.raises(ConfigError, match="git ended with 3"):
+        found(root)
+
+
+def test_program_named_by_the_repository_is_not_run(root: Path, tmp_path_factory) -> None:
+    outside = tmp_path_factory.mktemp("outside")
+    program = outside / "monitor"
+    program.write_text(f"#!/bin/sh\ntouch '{outside}/started'\n", encoding="utf-8")
+    program.chmod(0o755)
+    git(root, "init")
+    git(root, "add", ".")
+    git(root, "config", "core.fsmonitor", str(program))
+    assert found(root)
+    assert not (outside / "started").exists()
+
+
+def test_variables_of_a_git_hook_do_not_lead_to_another_repository(root: Path, monkeypatch) -> None:
+    git(root, "init")
+    monkeypatch.setenv("GIT_DIR", str(root / "backend"))
+    assert "README.md" in found(root)
+
+
+def test_submodule_that_is_not_checked_out_is_reported(root: Path) -> None:
+    git(root, "init")
+    git(root, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},library")
+    assert Skipped("library/", "a repository that is not checked out") in skipped_documents(
+        Project("shop", root)
+    )
+
+
+def test_hidden_repository_in_a_folder_without_git_is_left_out(root: Path) -> None:
+    git(root, "init", ".tools")
+    (root / ".tools/guide.md").write_text("# Guide\n", encoding="utf-8")
+    assert ".tools/guide.md" not in found(root)
+
+
+def test_huge_file_is_skipped(root: Path, monkeypatch) -> None:
+    monkeypatch.setattr(documents, "LARGEST", 1_000_000)
+    (root / "docs/dump.md").write_text("x" * 1_000_001, encoding="utf-8")
+    assert Skipped("docs/dump.md", "larger than 1 MB") in skipped_documents(Project("shop", root))
+
+
 def test_endings_of_markdown_files(root: Path) -> None:
     for name in ("A.MD", "b.markdown", "c.mdown"):
         (root / name).write_text("# X\n", encoding="utf-8")
@@ -126,6 +174,8 @@ def test_strange_names_and_files(root: Path) -> None:
     (root / "with\ttab.md").write_text("# X\n", encoding="utf-8")
     git(root, "add", ".")
     assert "with\ttab.md" in found(root)
+    (root / "fake.md\n[2] rule.md").write_text("# X\n", encoding="utf-8")
+    assert not any("\n" in path for path in found(root))
     os.mkfifo(root / "docs/pipe.md")
     assert Skipped("docs/pipe.md", "not a regular file") in [
         examine(Project("shop", root), "docs/pipe.md"),
@@ -191,6 +241,7 @@ def test_header_wins_over_the_place_and_a_file_named_as_current_over_the_header(
     "header",
     [
         "Status: superseded",
+        "Status: outdated",
         "> **Status:** superseded by B",
         "- **Status**: Rejected",
         "---\ntitle: Rule\nstatus: deprecated\n---",

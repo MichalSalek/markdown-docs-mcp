@@ -20,19 +20,25 @@ GENERATED_FOLDERS = frozenset({"node_modules", "vendor", "venv", "dist", "build"
 # A tracked file is listed as "mode hash stage<TAB>name", a new one as just its name.
 TRACKED = re.compile(r"(\d{6}) [0-9a-f]+ \d\t(.*)", re.DOTALL)
 SUBMODULE_MODE = "160000"
+# A repository can name a program for git to run when it lists files; this one would run with every question.
+GIT = ("git", "-c", "core.fsmonitor=false")
+# Set by git itself for the programs it starts; they would point at another repository.
+GIT_CONTEXT = frozenset({"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX"})
+GIT_SECONDS = 60
+LARGEST = 10_000_000  # bytes; a document of that size is generated, and nobody would find a passage in it
 
 HEADER_LINES = 25
 # A line "status: ...", in the front matter, in a quote, in bold or as a heading with the value below it.
 STATUS = re.compile(r"[>\s*_#-]*status[*_\s]*(?::(.*))?", re.IGNORECASE)
 OUTDATED = re.compile(
-    r"\W*(?:superseded|deprecated|obsolete|archived|historical|rejected|withdrawn|retired|replaced)\b"
+    r"\W*(?:outdated|superseded|deprecated|obsolete|archived|historical|rejected|withdrawn|retired|replaced)\b"
     r"|.*\b(?:superseded|replaced) by\b",
     re.IGNORECASE,
 )
 
 
 class Stamp(NamedTuple):
-    """Changes whenever the file does. The change time also reveals permissions that were given back."""
+    """Tells a changed file from an unchanged one. Outside Windows the change time also shows restored permissions."""
 
     size: int
     modified_ns: int
@@ -56,12 +62,13 @@ def skipped_documents(project: Project) -> list[Skipped]:
 
 def survey(project: Project) -> Iterator[tuple[str, Stamp | Skipped]]:
     for path in markdown_files(project.root):
-        yield path, examine(project, path)
+        missing = Skipped(path, "a repository that is not checked out")
+        yield path, missing if path.endswith("/") else examine(project, path)
 
 
 def examine(project: Project, path: str) -> Stamp | Skipped:
-    if not is_text(path):
-        return Skipped(ascii(path), "its name is not valid UTF-8, so no answer could contain it")
+    if not is_printable(path):
+        return Skipped(ascii(path), "its name cannot be written in an answer")
     if matches(path, project.exclude):
         return Skipped(path, "excluded in the configuration")
     try:
@@ -74,6 +81,8 @@ def examine(project: Project, path: str) -> Stamp | Skipped:
         return Skipped(path, "a link to another file")
     if not stat.S_ISREG(status.st_mode):
         return Skipped(path, "not a regular file")
+    if status.st_size > LARGEST:
+        return Skipped(path, f"larger than {LARGEST // 1_000_000} MB")
     return Stamp(status.st_size, status.st_mtime_ns, status.st_ctime_ns)
 
 
@@ -81,7 +90,8 @@ def markdown_files(root: Path, folder: str = "") -> Iterator[str]:
     """Paths below `folder`, relative to the root. This runs for every question, so it works on plain strings.
 
     In a repository: files that git tracks or would add. Elsewhere: every file outside hidden and generated folders.
-    A repository inside the folder, submodules included, is listed with its own ignore rules.
+    A repository inside the folder, submodules included, is listed with its own ignore rules. One that is not checked
+    out is a single path with a slash at the end.
     """
     names = git_listing(root / folder)
     if names is None:
@@ -90,25 +100,32 @@ def markdown_files(root: Path, folder: str = "") -> Iterator[str]:
     for name in names:
         if is_markdown(name):
             yield folder + name
-        elif name.endswith("/") and is_repository(root / folder / name):
-            yield from markdown_files(root, folder + name)
+        elif name.endswith("/"):
+            inner = folder + name
+            yield from markdown_files(root, inner) if is_repository(root / inner) else [inner]
 
 
 def git_listing(folder: Path) -> set[str] | None:
     """Names relative to the folder, a repository inside it with a slash at the end; None outside a repository."""
-    command = ["git", "-C", str(folder), "ls-files", "--stage", "--others", "--exclude-standard", "-z"]
+    command = [*GIT, "-C", str(folder), "ls-files", "--stage", "--others", "--exclude-standard", "-z"]
+    environment = {name: value for name, value in os.environ.items() if name not in GIT_CONTEXT}
+    listing = b""
     try:
-        run = subprocess.run(command, check=False, capture_output=True)
-        problem = run.stderr.decode(errors="replace").strip() if run.returncode else ""
+        run = subprocess.run(command, check=False, capture_output=True, env=environment, timeout=GIT_SECONDS)
+        listing = run.stdout
+        said = run.stderr.decode(errors="replace").strip()
+        problem = (said or f"git ended with {run.returncode}") if run.returncode else ""
     except FileNotFoundError:
-        run, problem = None, "git is not installed"
-    if run is None or problem:
+        problem = "git is not installed"
+    except subprocess.TimeoutExpired:
+        problem = f"git gave no answer in {GIT_SECONDS} seconds"
+    if problem:
         if any((parent / ".git").exists() for parent in (folder, *folder.parents)):
             # Reading the folder anyway would serve the files that the repository ignores.
             raise ConfigError(f"{folder} is a git repository, but its files cannot be listed: {problem}")
         return None
     names: set[str] = set()
-    for entry in os.fsdecode(run.stdout).split("\0"):
+    for entry in os.fsdecode(listing).split("\0"):
         tracked = TRACKED.fullmatch(entry)
         name = tracked[2] if tracked else entry
         names.add(f"{name}/" if tracked and tracked[1] == SUBMODULE_MODE else name)
@@ -124,10 +141,8 @@ def walk(root: Path, folder: str) -> Iterator[str]:
         path = folder + entry.name
         if entry.is_dir(follow_symlinks=False):
             inner = f"{path}/"
-            if is_repository(root / inner):
-                yield from markdown_files(root, inner)
-            elif is_searched_folder(entry.name):
-                yield from walk(root, inner)
+            if is_searched_folder(entry.name):
+                yield from markdown_files(root, inner) if is_repository(root / inner) else walk(root, inner)
         elif is_markdown(entry.name):
             yield path
 
@@ -144,12 +159,13 @@ def is_repository(folder: Path) -> bool:
     return (folder / ".git").exists() and not folder.is_symlink()
 
 
-def is_text(name: str) -> bool:
+def is_printable(name: str) -> bool:
+    """Not with bytes that are no text, and not with a line break, which could forge the header of a passage."""
     try:
         name.encode()
     except UnicodeEncodeError:
         return False
-    return True
+    return not {"\n", "\r"} & set(name)
 
 
 def kind_of(path: str, source: str, rules: KindRules) -> Kind:

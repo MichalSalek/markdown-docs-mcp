@@ -25,7 +25,7 @@ def embedded(monkeypatch) -> list[str]:
             )
             return found / np.linalg.norm(found, axis=1, keepdims=True)
 
-    monkeypatch.setattr(vectors, "load_model", lambda _: Model())
+    monkeypatch.setattr(vectors, "load_model", Model)
     return texts
 
 
