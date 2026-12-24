@@ -232,7 +232,7 @@ An empty list of `answers` means that the documentation does not say. Put a part
 
 ## Similar tools
 
-The core is not new. None of these was measured here; the table follows their own pages on 2026-12-24.
+The core is not new. The other tools were not measured here; the table follows their own pages on 2026-12-24.
 
 | | Finds by | Models | Index | New text is found | Says what is outdated |
 |---|---|---|---|---|---|
