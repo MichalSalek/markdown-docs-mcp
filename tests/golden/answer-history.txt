@@ -1,0 +1,9 @@
+[1] docs/archive/deposits-2023.md:3-5 | history
+Deposits in 2023 > When a deposit is released
+## When a deposit is released
+
+The deposit is released seven days after the return. Members complained that this is too long.
+
+Next in the ranking (text not shown):
+- CHANGELOG.md:3-6 | history | 2.4.0
+- docs/adr/0002-redis-queue.md:9-11 | history | Consequences

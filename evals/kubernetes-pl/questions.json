@@ -1,0 +1,207 @@
+[
+ {
+  "id": "pl-01",
+  "split": "development",
+  "question": "Co mam zrobi\u0107, je\u015bli przy przenoszeniu swojej poprawki do starszej, ju\u017c wydanej wersji nie mog\u0119 sam nada\u0107 etykiety ani kamienia milowego w pull reque\u015bcie?",
+  "keywords": "cherry-pick wydanie \u0142atkowe patch release etykieta kamie\u0144 milowy milestone label uprawnienia",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/generate-ref-docs/kubectl.md",
+    "heading": "Zr\u00f3b cherry pick do ga\u0142\u0119zi wydania {#cherry-pick-your-change-into-a-release-branch}"
+   },
+   {
+    "path": "content/pl/docs/contribute/generate-ref-docs/contribute-upstream.md",
+    "heading": "Zr\u00f3b cherry pick swojego commita do ga\u0142\u0119zi wydania {#cherry-pick-your-commit-into-a-release-branch}"
+   }
+  ],
+  "expected": "Trzeba wsp\u00f3\u0142pracowa\u0107 z osob\u0105, kt\u00f3ra ma uprawnienia i mo\u017ce ustawi\u0107 etykiet\u0119 oraz kamie\u0144 milowy za ciebie."
+ },
+ {
+  "id": "pl-02",
+  "split": "development",
+  "question": "Jakim skryptem od\u015bwie\u017c\u0119 opis wszystkich metryk po pobraniu kodu \u017ar\u00f3d\u0142owego Kubernetesa?",
+  "keywords": "metryki metrics dokumentacja skrypt update generate stable metrics hack",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/generate-ref-docs/metrics-reference.md",
+    "heading": "Generowanie metryk {#generate-the-metrics}"
+   }
+  ],
+  "expected": "Z katalogu g\u0142\u00f3wnego sklonowanego repozytorium nale\u017cy uruchomi\u0107 ./test/instrumentation/update-documentation.sh."
+ },
+ {
+  "id": "pl-03",
+  "split": "held-out",
+  "question": "Czy po skasowaniu obiektu mog\u0119 za\u0142o\u017cy\u0107 nast\u0119pny i nazwa\u0107 go dok\u0142adnie tak samo jak poprzedni?",
+  "keywords": "nazwy obiekt\u00f3w names UID unikalno\u015b\u0107 usuni\u0119cie ponownie utworzy\u0107",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/name.md"
+   }
+  ],
+  "expected": "Tak. W danym momencie tylko jeden obiekt danego typu mo\u017ce mie\u0107 dan\u0105 nazw\u0119, ale po jego usuni\u0119ciu mo\u017cna utworzy\u0107 nowy o tej samej nazwie."
+ },
+ {
+  "id": "pl-04",
+  "split": "held-out",
+  "question": "Czy w klastrze musz\u0119 korzysta\u0107 z containerd albo CRI-O, czy da si\u0119 uruchamia\u0107 kontenery jakim\u015b innym silnikiem?",
+  "keywords": "\u015brodowisko uruchomieniowe kontener\u00f3w container runtime CRI containerd CRI-O Docker Engine",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/container-runtime.md"
+   }
+  ],
+  "expected": "Mo\u017cna u\u017cy\u0107 dowolnej implementacji zgodnej z Kubernetes CRI (Container Runtime Interface), nie tylko containerd i CRI-O."
+ },
+ {
+  "id": "pl-05",
+  "split": "development",
+  "question": "O czym powinienem koniecznie pomy\u015ble\u0107, \u017ceby nie straci\u0107 danych klastra trzymanych w etcd?",
+  "keywords": "etcd kopia zapasowa backup snapshot dane klastra odtwarzanie",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/etcd.md"
+   }
+  ],
+  "expected": "Nale\u017cy mie\u0107 opracowany plan tworzenia kopii zapasowych danych etcd."
+ },
+ {
+  "id": "pl-06",
+  "split": "development",
+  "question": "Jakich znak\u00f3w i warto\u015bci nie wolno u\u017cy\u0107 w nazwie zasobu, kt\u00f3ra ma trafi\u0107 do adresu URL jako jeden element \u015bcie\u017cki?",
+  "keywords": "nazwy zasob\u00f3w path segment names niedozwolone znaki uko\u015bnik procent URL",
+  "answers": [
+   {
+    "path": "content/pl/docs/concepts/overview/working-with-objects/names.md",
+    "heading": "Nazwy segment\u00f3w \u015bcie\u017cki {#path-segment-names}"
+   }
+  ],
+  "expected": "Nazw\u0105 nie mo\u017ce by\u0107 \".\" ani \"..\" i nie mo\u017ce ona zawiera\u0107 \"/\" ani \"%\"."
+ },
+ {
+  "id": "pl-07",
+  "split": "held-out",
+  "question": "Czego potrzebuj\u0119, \u017ceby da\u0107 zna\u0107 autorom dokumentacji o znalezionym w niej b\u0142\u0119dzie?",
+  "keywords": "b\u0142\u0105d w dokumentacji zg\u0142oszenie issue GitHub konto report bug",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/suggesting-improvements.md"
+   }
+  ],
+  "expected": "Wystarczy konto GitHub i przegl\u0105darka internetowa; nale\u017cy otworzy\u0107 zg\u0142oszenie."
+ },
+ {
+  "id": "pl-08",
+  "split": "held-out",
+  "question": "Jakie programy musz\u0119 mie\u0107 zainstalowane, zanim zaczn\u0119 samouczek z pierwsz\u0105 przyk\u0142adow\u0105 aplikacj\u0105 na lokalnym klastrze?",
+  "keywords": "samouczek tutorial Hello Minikube wymagania kubectl minikube zanim zaczniesz",
+  "answers": [
+   {
+    "path": "content/pl/docs/tutorials/hello-minikube.md",
+    "heading": "{{% heading \"prerequisites\" %}}"
+   }
+  ],
+  "expected": "Skonfigurowane narz\u0119dzie minikube (tylko krok 1, instalacja, z dokumentacji minikube start) oraz kubectl."
+ },
+ {
+  "id": "pl-09",
+  "split": "development",
+  "question": "Jak cz\u0119sto grupa zajmuj\u0105ca si\u0119 dokumentacj\u0105 spotyka si\u0119 na wideo i co si\u0119 dzieje w pozosta\u0142ych tygodniach?",
+  "keywords": "SIG Docs spotkania wideo co tydzie\u0144 weekly meeting Zoom Slack",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/docs.md",
+    "heading": "Zaanga\u017cuj si\u0119 w SIG Docs. {#get-involved-with-sig-docs}"
+   }
+  ],
+  "expected": "Spotkania wideo odbywaj\u0105 si\u0119 co dwa tygodnie, a w tygodniach bez nich jest asynchroniczne spotkanie na Slacku w #sig-docs, gdzie mo\u017cna dopisywa\u0107 si\u0119 do 24 godzin po og\u0142oszeniu."
+ },
+ {
+  "id": "pl-10",
+  "split": "held-out",
+  "question": "Po jakim atrybucie mog\u0119 odfiltrowa\u0107 sekrety za pomoc\u0105 selektora p\u00f3l, poza nazw\u0105 i przestrzeni\u0105 nazw?",
+  "keywords": "selektor p\u00f3l field selector Secret type metadata.name namespace",
+  "answers": [
+   {
+    "path": "content/pl/docs/concepts/overview/working-with-objects/field-selectors.md",
+    "heading": "Lista obs\u0142ugiwanych p\u00f3l {#list-of-supported-fields}"
+   }
+  ],
+  "expected": "Dla Secret obs\u0142ugiwane jest dodatkowo pole type."
+ },
+ {
+  "id": "pl-11",
+  "split": "development",
+  "question": "Ile replik naraz mo\u017ce przesta\u0107 dzia\u0142a\u0107 podczas p\u0142ynnej podmiany wersji, je\u015bli niczego sam nie ustawi\u0119?",
+  "keywords": "Deployment rolling update aktualizacja krocz\u0105ca maxUnavailable domy\u015blnie 25% repliki",
+  "answers": [
+   {
+    "path": "content/pl/docs/tutorials/kubernetes-basics/update/update-intro.md",
+    "heading": "Aktualizowanie aplikacji {#updating-an-application}"
+   }
+  ],
+  "expected": "Domy\u015blnie maksymalnie jeden Pod mo\u017ce by\u0107 niedost\u0119pny (i jeden mo\u017ce by\u0107 utworzony dodatkowo)."
+ },
+ {
+  "id": "pl-12",
+  "split": "held-out",
+  "question": "Na jak d\u0142ugo trzeba si\u0119 zaanga\u017cowa\u0107, bior\u0105c na siebie pilnowanie dokumentacji przy nowym wydaniu?",
+  "keywords": "release docs lead shadow zaanga\u017cowanie czas wydanie dokumentacji miesi\u0105ce",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/advanced.md",
+    "heading": "Koordynowanie dokumentacji do wydania Kubernetes {#coordinate-docs-for-a-kubernetes-release}"
+   }
+  ],
+  "expected": "Zwykle na 3-4 miesi\u0105ce; obowi\u0105zek jest rotacyjnie przejmowany przez zatwierdzaj\u0105cych SIG Docs."
+ },
+ {
+  "id": "pl-13",
+  "split": "development",
+  "question": "Jak poradzi\u0107 sobie z rosn\u0105cym ruchem do API klastra, gdy pojedynczy proces serwera przestaje wystarcza\u0107?",
+  "keywords": "skalowanie API server kube-apiserver skalowanie poziome horizontal wiele instancji load balancer",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/kube-apiserver.md"
+   }
+  ],
+  "expected": "kube-apiserver skaluje si\u0119 horyzontalnie: mo\u017cna uruchomi\u0107 kilka instancji i rozk\u0142ada\u0107 mi\u0119dzy nie ruch od klient\u00f3w."
+ },
+ {
+  "id": "pl-14",
+  "split": "development",
+  "question": "Czy agent dzia\u0142aj\u0105cy na w\u0119\u017ale b\u0119dzie pilnowa\u0142 tak\u017ce kontener\u00f3w, kt\u00f3re odpali\u0142em na tej maszynie r\u0119cznie, z pomini\u0119ciem Kubernetesa?",
+  "keywords": "kubelet kontenery spoza Kubernetesa zarz\u0105dza containers not created by Kubernetes",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/kubelet.md"
+   }
+  ],
+  "expected": "Nie, kubelet nie zarz\u0105dza kontenerami, kt\u00f3re nie zosta\u0142y utworzone przez Kubernetesa."
+ },
+ {
+  "id": "pl-15",
+  "split": "held-out",
+  "question": "Do kogo si\u0119 zwr\u00f3ci\u0107, kiedy pisz\u0119 dokumentacj\u0119 nowo\u015bci i nie wiem, kto odpowiada za dan\u0105 funkcj\u0119?",
+  "keywords": "dokumentowanie nowej funkcji feature SIG w\u0142a\u015bciciel kontakt release docs Slack",
+  "answers": [
+   {
+    "path": "content/pl/docs/contribute/new-content/new-features.md",
+    "heading": "Dowiedz si\u0119 o nadchodz\u0105cych funkcjach {#find-out-about-upcoming-features}"
+   }
+  ],
+  "expected": "Mo\u017cna przyj\u015b\u0107 na spotkanie zespo\u0142u wydania i zada\u0107 pytanie albo skontaktowa\u0107 si\u0119 z liderem wydania, kt\u00f3ry odpowiednio pokieruje."
+ },
+ {
+  "id": "pl-16",
+  "split": "held-out",
+  "question": "Co zyskuj\u0105 dostawcy chmury na tym, \u017ce kod obs\u0142uguj\u0105cy ich infrastruktur\u0119 wydzielono z rdzenia Kubernetesa do osobnego komponentu?",
+  "keywords": "cloud-controller-manager dostawcy chmury cloud provider niezale\u017cne wydawanie funkcji rdze\u0144",
+  "answers": [
+   {
+    "path": "content/pl/docs/reference/glossary/cloud-controller-manager.md"
+   }
+  ],
+  "expected": "Mog\u0105 dostarcza\u0107 nowe funkcjonalno\u015bci niezale\u017cnie od cyklu wydawniczego g\u0142\u00f3wnego projektu Kubernetesa."
+ }
+]

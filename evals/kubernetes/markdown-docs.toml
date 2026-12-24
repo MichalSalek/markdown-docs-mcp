@@ -1,0 +1,9 @@
+# English documentation of Kubernetes with its blog, fetched by ../fetch.py
+root = "../corpora/kubernetes"
+exclude = ["*.md", "content/pl/**"]
+
+[kinds]
+content = ["content/en/blog/**"]
+
+[search]
+language = "en"

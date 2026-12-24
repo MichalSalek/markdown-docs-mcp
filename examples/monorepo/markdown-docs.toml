@@ -1,0 +1,19 @@
+# Many packages in one repository, each with its own README and docs.
+name = "Shop platform"
+root = "."
+exclude = ["**/fixtures/**", "**/templates/**"]
+
+[kinds]
+# The first list that matches decides, in this order: current, content, history. So one file can stay in force inside
+# a folder that is otherwise history.
+current = ["docs/plans/README.md"]
+history = ["docs/plans/**", "**/CHANGELOG.md", "packages/*/docs/old/**"]
+content = ["apps/website/content/**"]
+
+[search]
+language = "en"
+passages_per_file = 3         # default 2: how many places in the answer one document may take
+
+[log]                         # questions of the agents, kept on this machine; add the folder to .gitignore
+file = ".markdown-docs/questions.sqlite"
+keep_days = 30

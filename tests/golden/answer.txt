@@ -1,0 +1,25 @@
+[1] docs/deposits.md:10-13 | current
+Deposits > When it is released
+## When it is released
+
+The deposit is released two days after the return. The two days give a volunteer time to inspect the tool. If the
+tool is damaged, the workshop keeps the cost of the repair and releases the rest.
+
+[2] docs/archive/deposits-2023.md:3-5 | history
+Deposits in 2023 > When a deposit is released
+## When a deposit is released
+
+The deposit is released seven days after the return. Members complained that this is too long.
+
+[3] docs/deposits.md:1-3 | current
+Deposits
+# Deposits
+
+A deposit protects the workshop when a tool comes back damaged or not at all.
+
+Next in the ranking (text not shown):
+- CHANGELOG.md:3-6 | history | 2.4.0
+- docs/reservations.md:8-11 | current | Overdue tools
+- blog/why-we-lend-tools.md:5-8 | content | What we learned about deposits
+- docs/api/errors.md:1-13 | current | API errors
+- docs/deployment.md:3-6 | current | Releasing

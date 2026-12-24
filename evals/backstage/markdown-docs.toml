@@ -1,0 +1,9 @@
+# Documentation, decision records and enhancement proposals of Backstage, fetched by ../fetch.py
+root = "../corpora/backstage"
+exclude = ["*.md"]
+
+[kinds]
+history = ["beps/**", "docs/releases/**"]
+
+[search]
+language = "en"

@@ -1,0 +1,10 @@
+# One project with a docs folder. This is the shape of the file that `markdown-docs-mcp init` writes.
+root = "."
+exclude = ["docs/drafts/**"]
+
+[kinds]                       # everything is "current", which means in force, until you say otherwise
+history = ["docs/archive/**", "**/CHANGELOG.md"]
+content = ["blog/**"]
+
+[search]
+language = "en"               # tells the agent which language to ask in: "en", "pl" or "any"

@@ -1,0 +1,490 @@
+[
+ {
+  "id": "bs-01",
+  "split": "held-out",
+  "question": "Why does my CI job that builds the whole monorepo skip the app and backend packages, and how do I get them built too?",
+  "keywords": "CI monorepo backstage-cli repo build --all skips bundled packages app backend",
+  "answers": [
+   {
+    "path": "docs/tutorials/package-role-migration.md",
+    "heading": "Step 4 - Use `backstage-cli repo`"
+   },
+   {
+    "path": "docs/tooling/cli/module-build.md",
+    "heading": "repo build"
+   }
+  ],
+  "expected": "backstage-cli repo build excludes bundled packages (frontend and backend roles) by default; pass --all to include them, optionally with --since."
+ },
+ {
+  "id": "bs-02",
+  "split": "development",
+  "question": "Do I have to attach the signed-in user's token to requests myself when my frontend plugin calls its own backend?",
+  "keywords": "frontend plugin backend request token fetchApiRef Authorization header identity",
+  "answers": [
+   {
+    "path": "docs/auth/index.md",
+    "heading": "Identity for Plugin Developers"
+   },
+   {
+    "path": "docs/auth/index--old.md",
+    "heading": "Identity for Plugin Developers"
+   },
+   {
+    "path": "docs/golden-path/plugins/frontend/002-poking-around.md",
+    "heading": "The TodoPage component"
+   },
+   {
+    "path": "docs/golden-path/plugins/frontend/004-http-client.md",
+    "heading": "How the scaffolded code works"
+   }
+  ],
+  "expected": "No. Use the FetchApi (fetchApiRef), which adds the Backstage credentials automatically."
+ },
+ {
+  "id": "bs-03",
+  "split": "held-out",
+  "question": "Which settings let me limit which Gerrit repositories get scanned for catalog entities and pick up YAML files in several folders of each one?",
+  "keywords": "Gerrit entity provider discovery config query repositories branch catalogPath glob",
+  "answers": [
+   {
+    "path": "docs/integrations/gerrit/discovery.md",
+    "heading": "Configuration"
+   }
+  ],
+  "expected": "In catalog.providers.gerrit, `query` is passed to Gerrit's List Projects API to filter projects, and `catalogPath` accepts a minimatch glob to load multiple files."
+ },
+ {
+  "id": "bs-04",
+  "split": "development",
+  "question": "What should I check when the command that scaffolds a new plugin breaks while installing dependencies?",
+  "keywords": "backstage-cli new plugin scaffold yarn install fails troubleshooting",
+  "answers": [
+   {
+    "path": "docs/golden-path/plugins/frontend/001-first-steps.md",
+    "heading": "Common issues"
+   }
+  ],
+  "expected": "Make sure yarn install was run in the repository root first and that the Node.js version matches the one the project requires."
+ },
+ {
+  "id": "bs-05",
+  "split": "held-out",
+  "question": "Why is my S3 reading role still assumed a second time even though the AWS account configuration already assumes that same role?",
+  "keywords": "AWS S3 integration roleArn assume role twice accounts config credentials",
+  "answers": [
+   {
+    "path": "docs/integrations/aws-s3/locations.md",
+    "heading": "Configuration"
+   }
+  ],
+  "expected": "Because externalId is set on the integration; an external ID is only checked during role assumption, so the reader does not reuse the account credentials."
+ },
+ {
+  "id": "bs-06",
+  "split": "development",
+  "question": "I wrote my own permission condition and used it in the policy, so why must the catalog backend be told about it as well, and how do I do that?",
+  "keywords": "custom permission rule createPermissionIntegrationRouter permissionsRegistry addPermissionRules catalog backend",
+  "answers": [
+   {
+    "path": "docs/permissions/custom-rules.md",
+    "heading": "Provide the rule during plugin setup"
+   }
+  ],
+  "expected": "The catalog uses the rule's toQuery and apply when evaluating conditional results and may run separately from the permission backend; register it with permissionsRegistry.addPermissionRules in a backend module for pluginId catalog."
+ },
+ {
+  "id": "bs-07",
+  "split": "development",
+  "question": "Why is every Backstage plugin set up as its own package instead of just a folder inside the app?",
+  "keywords": "plugin separate package architecture decision isolation monorepo npm",
+  "answers": [
+   {
+    "path": "docs/plugins/structure-of-a-plugin.md",
+    "heading": "Folder structure"
+   }
+  ],
+  "expected": "So plugins can be published to npm and developed in isolation without loading all the other plugins of a big app."
+ },
+ {
+  "id": "bs-08",
+  "split": "development",
+  "question": "What happens to a listing in the public Backstage plugin directory if its npm package has not been updated for more than a year?",
+  "keywords": "plugin directory inactive npm package not updated 365 days status",
+  "answers": [
+   {
+    "path": "docs/plugins/plugin-directory-audit.md",
+    "heading": "Audit Process"
+   }
+  ],
+  "expected": "A quarterly audit marks it inactive (shown at the bottom); if already inactive and still stale it becomes archived and is no longer shown. Updating it makes it active again."
+ },
+ {
+  "id": "bs-09",
+  "split": "development",
+  "question": "If I run several copies of my Backstage deployment behind a load balancer, what do they need to have in common for it to work correctly?",
+  "keywords": "scaling multiple instances load balancer shared database cache signing keys",
+  "answers": [
+   {
+    "path": "docs/deployment/scaling.md"
+   },
+   {
+    "path": "docs/golden-path/deployment/007-scaling.md",
+    "heading": "Horizontal scaling"
+   }
+  ],
+  "expected": "They must share the same external resources, namely the database and any cache or search service; backend plugins coordinate through the database."
+ },
+ {
+  "id": "bs-10",
+  "split": "held-out",
+  "question": "How do I offer both guest access and GitHub login on the sign-in screen?",
+  "keywords": "SignInPage providers guest github auth multiple sign-in options",
+  "answers": [
+   {
+    "path": "docs/auth/index.md",
+    "heading": "Using Multiple Providers"
+   },
+   {
+    "path": "docs/auth/index--old.md",
+    "heading": "Using Multiple Providers"
+   }
+  ],
+  "expected": "Pass the SignInPage a `providers` array containing 'guest' and an object for GitHub (id, title, message, apiRef: githubAuthApiRef)."
+ },
+ {
+  "id": "bs-11",
+  "split": "development",
+  "question": "How can a Backstage release be completed by hand when the npm packages went out but the final workflow step keeps failing?",
+  "keywords": "release process manual npm publish workflow failed tag GitHub release",
+  "answers": [
+   {
+    "path": "docs/publishing.md",
+    "heading": "The release successfully published packages but failed when finalizing the release"
+   }
+  ],
+  "expected": "Create the git tag and GitHub release manually, send the release-published repository dispatch with the version without the v prefix, and announce it on Discord."
+ },
+ {
+  "id": "bs-12",
+  "split": "held-out",
+  "question": "May I serve generated documentation straight from a CDN or storage bucket and still have per-user access rules on it enforced?",
+  "keywords": "TechDocs CDN storage bucket serve directly permissions backend authorization",
+  "answers": [
+   {
+    "path": "docs/features/techdocs/how-to-guides.md",
+    "heading": "Understanding how TechDocs permissions work"
+   }
+  ],
+  "expected": "No. Permission checks run only in the TechDocs backend; if clients reach the storage directly there is no check, so the storage must enforce equivalent access control itself."
+ },
+ {
+  "id": "bs-13",
+  "split": "development",
+  "question": "How can code in my backend plugin discover and run actions that other plugins have registered?",
+  "keywords": "actionsService actions registry backend plugin list invoke pluginSources",
+  "answers": [
+   {
+    "path": "docs/backend-system/core-services/actions.md",
+    "heading": "How it Works"
+   }
+  ],
+  "expected": "Use the Actions Service (ActionsService): list() returns available actions with metadata and invoke() runs one by ID with input and optional secrets."
+ },
+ {
+  "id": "bs-14",
+  "split": "held-out",
+  "question": "Is it a good idea to add people to the catalog only at the moment they first log in, rather than importing the whole organization up front?",
+  "keywords": "catalog users ingestion sign-in resolver on login just-in-time org data",
+  "answers": [
+   {
+    "path": "docs/features/software-catalog/faq.md",
+    "heading": "Can I create users in the catalog on-demand as they sign in?"
+   }
+  ],
+  "expected": "No. Batch-ingest all users and groups from the identity source; on-demand creation needs a custom provider, the catalog is eventually consistent and ownership/org data stays incomplete."
+ },
+ {
+  "id": "bs-15",
+  "split": "held-out",
+  "question": "Why should an extension option whose component loader may be either synchronous or asynchronous always be wrapped in React.lazy by the consumer?",
+  "keywords": "extension component loader sync async React.lazy ExtensionBoundary blueprint",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr015-jsx-loader-structure.md",
+    "heading": "Any component loader"
+   }
+  ],
+  "expected": "React.lazy cannot be called during render, so the loader cannot first be invoked to see whether it returns a promise; it must be wrapped unconditionally."
+ },
+ {
+  "id": "bs-16",
+  "split": "development",
+  "question": "Why does the AI command line tool skip a skill whose catalog entry points at a folder on my own laptop?",
+  "keywords": "AI CLI skills catalog entity local file path location install skipped",
+  "answers": [
+   {
+    "path": "docs/tooling/cli/module-ai.md",
+    "heading": "Local skill sources"
+   },
+   {
+    "path": "docs/ai/ai-in-the-catalog.md",
+    "heading": "Making skills installable"
+   }
+  ],
+  "expected": "Local file: sources are disabled by default because anyone who can register catalog entities can set the path; pass --allow-file-sources."
+ },
+ {
+  "id": "bs-17",
+  "split": "development",
+  "question": "How do I stop a scheduled job from filling users' inboxes with a new copy of the same reminder every time it sends it again?",
+  "keywords": "notifications scheduled reminder duplicate email scope payload update topic",
+  "answers": [
+   {
+    "path": "docs/golden-path/plugins/integrations/004-notifications.md",
+    "heading": "Step 4: Resolve owners and send"
+   },
+   {
+    "path": "beps/0001-notifications-system/README.md",
+    "heading": "Notifications Plugin"
+   }
+  ],
+  "expected": "Set a stable `scope` in the notification payload; re-sending with the same scope updates the existing notification instead of adding a duplicate."
+ },
+ {
+  "id": "bs-18",
+  "split": "held-out",
+  "question": "What is the danger of leaving the guest login turned on in a deployed Backstage instance?",
+  "keywords": "guest auth production dangerouslyAllowOutsideDevelopment security risk anonymous access",
+  "answers": [
+   {
+    "path": "docs/golden-path/deployment/003-authentication.md",
+    "heading": "Why replace guest authentication?"
+   },
+   {
+    "path": "docs/auth/guest/provider.md",
+    "heading": "Summary"
+   }
+  ],
+  "expected": "Anyone who can reach the instance shares one identity with the same access, exposing it to unauthorized access; the provider is meant only for development."
+ },
+ {
+  "id": "bs-19",
+  "split": "held-out",
+  "question": "Will Node's built-in proxy support also cover backend code that supplies its own HTTPS agent, such as the Kubernetes integration?",
+  "keywords": "corporate proxy NODE_USE_ENV_PROXY custom https agent Kubernetes plugin global-agent",
+  "answers": [
+   {
+    "path": "docs/tutorials/corporate-proxy.md",
+    "heading": "Compatibility with third-party fetch libraries"
+   }
+  ],
+  "expected": "No. A custom agent passed to fetch takes precedence and bypasses the built-in proxy, which is generally desired for direct cluster connections."
+ },
+ {
+  "id": "bs-20",
+  "split": "development",
+  "question": "How do I block people who are not allowed to register catalog entities from even opening the import screen in the frontend?",
+  "keywords": "RequirePermission catalog-import route catalogEntityCreatePermission frontend hide page",
+  "answers": [
+   {
+    "path": "docs/permissions/frontend-integration.md"
+   }
+  ],
+  "expected": "Wrap the /catalog-import route element in RequirePermission with catalogEntityCreatePermission."
+ },
+ {
+  "id": "bs-21",
+  "split": "held-out",
+  "question": "How can I make a modified copy of an installed plugin with a replaced page and keep that customization in a package of its own?",
+  "keywords": "override plugin withOverrides extensions replace page separate package frontend module",
+  "answers": [
+   {
+    "path": "docs/frontend-system/architecture/15-plugins.md",
+    "heading": "Overriding a Plugin"
+   }
+  ],
+  "expected": "Use plugin.withOverrides (with plugin.getExtension(...).override) and export the result from a separate package such as @internal/plugin-catalog."
+ },
+ {
+  "id": "bs-22",
+  "split": "held-out",
+  "question": "How can I let users download the catalog list in a file format of my own, such as XML or YAML, in addition to CSV and JSON?",
+  "keywords": "catalog export CSV JSON custom format XML YAML exporter",
+  "answers": [
+   {
+    "path": "docs/features/software-catalog/catalog-customization.md",
+    "heading": "Advanced Configuration"
+   },
+   {
+    "path": "docs/features/software-catalog/catalog-customization--old.md",
+    "heading": "Custom export formats"
+   }
+  ],
+  "expected": "Provide custom exporter functions (async generators returning generator and contentType) with a label through the catalog export settings or CatalogExportConfigBlueprint."
+ },
+ {
+  "id": "bs-23",
+  "split": "development",
+  "question": "How can a pipeline verify my app-config files when the production secrets are not available as environment variables there?",
+  "keywords": "config:check --lax --frontend missing environment variables CI validate app-config secrets",
+  "answers": [
+   {
+    "path": "docs/tooling/cli/module-config.md",
+    "heading": "config\\:check"
+   },
+   {
+    "path": "docs/getting-started/ci.md",
+    "heading": "Configuration validation"
+   }
+  ],
+  "expected": "Run backstage-cli config:check with --lax (no environment variables required), typically with --strict and the --config files."
+ },
+ {
+  "id": "bs-24",
+  "split": "development",
+  "question": "Which repository permissions should a fine-grained GitHub personal token have if my plugin only needs to read files from our repos during local development?",
+  "keywords": "fine-grained personal access token GitHub integration Contents read-only permissions",
+  "answers": [
+   {
+    "path": "docs/golden-path/plugins/backend/004-reading-from-source.md",
+    "heading": "Authenticating"
+   }
+  ],
+  "expected": "Only Contents: Read-only and Commit statuses: Read-only, limited to the repositories to scan."
+ },
+ {
+  "id": "bs-25",
+  "split": "held-out",
+  "question": "My editor marks configApiRef as deprecated in a new frontend system plugin, so what should I use instead?",
+  "keywords": "configApiRef deprecated new frontend system coreApis configApi frontend-plugin-api",
+  "answers": [
+   {
+    "path": "docs/frontend-system/utility-apis/03-consuming.md",
+    "heading": "Core Utility APIs"
+   }
+  ],
+  "expected": "Use the matching member of coreApis from @backstage/frontend-plugin-api, here coreApis.config (infrastructure ones are under coreApis.internal)."
+ },
+ {
+  "id": "bs-26",
+  "split": "held-out",
+  "question": "Why did the Backstage project decide that modules should export things by name rather than as the default export?",
+  "keywords": "ADR default exports named exports module decision",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr003-avoid-default-exports.md",
+    "heading": "Context"
+   }
+  ],
+  "expected": "Default exports add indirection, hinder automatic renaming and searching, invite typos, are awkward in CommonJS interop and break re-exports; they are only used when necessary, e.g. React.lazy."
+ },
+ {
+  "id": "bs-27",
+  "split": "held-out",
+  "question": "May I type my React components with React.FC when contributing new code to Backstage, and what is the reasoning?",
+  "keywords": "ADR React.FC SFC component typing props children contributing",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr006-avoid-react-fc.md",
+    "heading": "Decision"
+   }
+  ],
+  "expected": "It should be avoided in new code because it implicitly adds children props and does not support generics on children; type the props directly or with PropsWithChildren."
+ },
+ {
+  "id": "bs-28",
+  "split": "development",
+  "question": "What shape should a frontend route take when it points at a particular catalog entity, and may parts such as the namespace be left out?",
+  "keywords": "entityRouteRef path namespace kind name params default URL entity",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr009-entity-references.md",
+    "heading": "Entity References in URLs"
+   }
+  ],
+  "expected": "/:namespace/:kind/:name, with all three parts always required; namespace is \"default\" when the entity does not set one."
+ },
+ {
+  "id": "bs-29",
+  "split": "held-out",
+  "question": "Why was Luxon picked over Moment.js for handling dates in Backstage?",
+  "keywords": "ADR Luxon Moment.js date library decision",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr010-luxon-date-library.md",
+    "heading": "Decision"
+   }
+  ],
+  "expected": "Moment has large bundles, mutable state and is being sunset; Luxon is immutable, uses modern APIs such as Intl and gives smaller bundles with similar features."
+ },
+ {
+  "id": "bs-30",
+  "split": "development",
+  "question": "Why are backend packages no longer advised to use the node-fetch library for HTTP calls?",
+  "keywords": "ADR node-fetch native fetch backend deprecated HTTP requests",
+  "answers": [
+   {
+    "path": "docs/architecture-decisions/adr014-use-fetch.md",
+    "heading": "Context"
+   }
+  ],
+  "expected": "Node.js 20+ provides a stable native undici-based fetch, and third-party libraries showed problems on newer Node versions; use native fetch."
+ },
+ {
+  "id": "bs-none-1",
+  "split": "held-out",
+  "question": "What is the maximum number of projects that Gerrit catalog discovery can return from a single query before results get cut off?",
+  "keywords": "Gerrit discovery query limit maximum projects truncated pagination",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "bs-none-2",
+  "split": "development",
+  "question": "How long does the temporary session last when the S3 reader assumes an IAM role, and can I change that duration?",
+  "keywords": "S3 reader assume role session duration credentials expiry configure",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "bs-none-3",
+  "split": "development",
+  "question": "How many characters can a notification title have before Backstage rejects or truncates it?",
+  "keywords": "notification title maximum length characters limit truncate",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "bs-none-4",
+  "split": "development",
+  "question": "Up to how many entities can the catalog list export handle in one download?",
+  "keywords": "catalog export maximum entities limit download",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "bs-none-5",
+  "split": "held-out",
+  "question": "How much does a Jira Cloud Premium licence cost per user each month?",
+  "keywords": "Jira Cloud Premium pricing per user monthly licence",
+  "answers": [],
+  "missing": "outside"
+ },
+ {
+  "id": "bs-none-6",
+  "split": "development",
+  "question": "How many vacation days can I carry over to next year at our company?",
+  "keywords": "vacation days carry over next year company policy",
+  "answers": [],
+  "missing": "outside"
+ },
+ {
+  "id": "bs-none-7",
+  "split": "held-out",
+  "question": "How do I set up branch protection so that merge requests in GitLab need two approvals?",
+  "keywords": "GitLab branch protection merge request two approvals",
+  "answers": [],
+  "missing": "outside"
+ }
+]

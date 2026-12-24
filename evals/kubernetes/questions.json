@@ -1,0 +1,527 @@
+[
+ {
+  "id": "k8s-01",
+  "split": "development",
+  "question": "If I never granted someone the right to create PersistentVolumeClaims, can they still get one created just by launching Pods, and how would I block that?",
+  "keywords": "PersistentVolumeClaim create permission Pod ephemeral volume RBAC admission policy",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/storage/ephemeral-volumes.md",
+    "heading": "Security"
+   }
+  ],
+  "expected": "Yes, generic ephemeral volumes create PVCs indirectly for anyone who can create Pods; block it with an admission webhook rejecting such Pods (namespace PVC quota still applies)."
+ },
+ {
+  "id": "k8s-02",
+  "split": "development",
+  "question": "Which admission webhooks do I have to install so that Windows workloads can use Group Managed Service Accounts, and what is each one for?",
+  "keywords": "GMSA Group Managed Service Accounts validating mutating admission webhook Windows credential spec",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/configure-pod-container/configure-gmsa.md",
+    "heading": "Install webhooks to validate GMSA users"
+   }
+  ],
+  "expected": "A mutating webhook that expands GMSA name references into the full credential spec JSON in the Pod spec, and a validating webhook that checks the Pod service account is authorized to use the referenced GMSA."
+ },
+ {
+  "id": "k8s-03",
+  "split": "development",
+  "question": "How can I find out which of my existing namespaces have workloads that would break under a stricter Pod Security level before I actually turn it on?",
+  "keywords": "Pod Security Standards dry-run namespace label enforce audit warn server",
+  "answers": [
+   {
+    "path": "content/en/docs/tutorials/security/cluster-level-pss.md",
+    "heading": "Choose the right Pod Security Standard to apply"
+   },
+   {
+    "path": "content/en/docs/tasks/configure-pod-container/enforce-standards-namespace-labels.md",
+    "heading": "Add labels to existing namespaces with `kubectl label`"
+   },
+   {
+    "path": "content/en/docs/tasks/configure-pod-container/migrate-from-psp.md",
+    "heading": "3.b. Verify the Pod Security level {#verify-pss-level}"
+   }
+  ],
+  "expected": "Run kubectl label --dry-run=server --overwrite with pod-security.kubernetes.io/enforce=<level> on the namespaces and read the warnings about violating Pods."
+ },
+ {
+  "id": "k8s-04",
+  "split": "held-out",
+  "question": "On a Linux node with swap turned on but left at the default swap setting for Kubernetes, can anything on that machine still use the swap space?",
+  "keywords": "swap NoSwap LimitedSwap swapBehavior failSwapOn system daemons node",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/node/swap-behavior.md"
+   },
+   {
+    "path": "content/en/docs/concepts/cluster-administration/swap-memory-management.md",
+    "heading": "Swap behaviors"
+   },
+   {
+    "path": "content/en/blog/_posts/2025/swap-fresh-improvements.md",
+    "heading": "How do I use it?"
+   }
+  ],
+  "expected": "The default is NoSwap: Pods cannot use swap, but processes outside Kubernetes' scope, such as system daemons including the kubelet, can."
+ },
+ {
+  "id": "k8s-05",
+  "split": "development",
+  "question": "Why does my container not get automatic host and port environment variables for a Service that lives in a different namespace?",
+  "keywords": "service discovery environment variables SERVICE_HOST SERVICE_PORT same namespace DNS",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/containers/container-environment.md",
+    "heading": "Cluster information"
+   }
+  ],
+  "expected": "The Service environment variables are limited to Services in the same namespace as the Pod (plus control plane services)."
+ },
+ {
+  "id": "k8s-06",
+  "split": "development",
+  "question": "How do I install the Kubernetes Dashboard web interface on a fresh cluster, and can I just apply a plain YAML manifest for it?",
+  "keywords": "Kubernetes Dashboard web UI install Helm manifest deploy deprecated",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/access-application-cluster/web-ui-dashboard.md",
+    "heading": "Deploying the Dashboard UI"
+   }
+  ],
+  "expected": "It is not deployed by default and only Helm installation is supported: add the kubernetes-dashboard Helm repo and run helm upgrade --install into the kubernetes-dashboard namespace."
+ },
+ {
+  "id": "k8s-07",
+  "split": "development",
+  "question": "What happens to a Pod if I give it a syscall filtering profile that rejects every system call by default and allows none?",
+  "keywords": "seccomp profile SCMP_ACT_ERRNO defaultAction violation Pod CrashLoopBackOff syscalls",
+  "answers": [
+   {
+    "path": "content/en/docs/tutorials/security/seccomp.md",
+    "heading": "Create a Pod with a seccomp profile that causes violation"
+   }
+  ],
+  "expected": "The Pod is created but the container fails to start and goes into CrashLoopBackOff, because defaultAction SCMP_ACT_ERRNO errors on every syscall."
+ },
+ {
+  "id": "k8s-08",
+  "split": "held-out",
+  "question": "I am about to write a post for the Kubernetes blog, so which editor should I use to share an early draft that others can comment on live?",
+  "keywords": "blog contribution guidelines draft collaborative editor HackMD Google Docs submit article",
+  "answers": [
+   {
+    "path": "content/en/docs/contribute/blog/submission.md",
+    "heading": "Initial drafting"
+   },
+   {
+    "path": "content/en/docs/contribute/blog/buddying.md",
+    "heading": "Supporting your buddy"
+   },
+   {
+    "path": "content/en/docs/contribute/review/reviewing-prs.md",
+    "heading": "Blog"
+   }
+  ],
+  "expected": "HackMD (web Markdown editor) or a Google Doc."
+ },
+ {
+  "id": "k8s-09",
+  "split": "development",
+  "question": "Why do the certificate requests for my kubelets' server certificates stay pending after I enable TLS bootstrapping for serving certs?",
+  "keywords": "kubelet serving certificate CSR pending serverTLSBootstrap approve controller manually",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/access-authn-authz/kubelet-tls-bootstrapping.md",
+    "heading": "Certificate rotation"
+   },
+   {
+    "path": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
+    "heading": "Enabling signed kubelet serving certificates {#kubelet-serving-certs}"
+   },
+   {
+    "path": "content/en/docs/reference/access-authn-authz/certificate-signing-requests.md",
+    "heading": "Kubernetes signers"
+   }
+  ],
+  "expected": "kube-controller-manager never auto-approves kubelet serving CSRs for security reasons; approve them manually or run a custom approving controller."
+ },
+ {
+  "id": "k8s-10",
+  "split": "development",
+  "question": "When the scheduler has to evict something and two hierarchical groups of pod groups have equal priority, which of them is it more reluctant to preempt?",
+  "keywords": "PodGroup CompositePodGroup preemption priority hierarchy disruption tie-breaking scheduler",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+    "heading": "Preemption for CompositePodGroups"
+   }
+  ],
+  "expected": "The CompositePodGroup with more members (larger size) is considered more important."
+ },
+ {
+  "id": "k8s-11",
+  "split": "held-out",
+  "question": "Is there any danger in using a kubeconfig file that a stranger sent me to connect to their cluster?",
+  "keywords": "kubeconfig untrusted source security risk exec plugin code execution file exposure",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md"
+   },
+   {
+    "path": "content/en/docs/concepts/configuration/organize-cluster-access-kubeconfig.md"
+   }
+  ],
+  "expected": "Yes, a crafted kubeconfig can cause malicious code execution or file exposure; use only trusted ones, or inspect carefully like a shell script."
+ },
+ {
+  "id": "k8s-12",
+  "split": "development",
+  "question": "How do I write the API server proxy address for a Service that only speaks HTTPS and has an unnamed port?",
+  "keywords": "apiserver proxy URL services https:name:port unnamed port trailing colon",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
+    "heading": "Manually constructing apiserver proxy URLs"
+   }
+  ],
+  "expected": "Use .../services/https:<service_name>:/proxy, with a trailing colon after the service name."
+ },
+ {
+  "id": "k8s-13",
+  "split": "development",
+  "question": "My admission webhook rule lists only an old API group and version that the cluster has since removed, so will it still catch the same objects created through the newer API?",
+  "keywords": "admission webhook rules apiGroups apiVersions matchPolicy Equivalent Exact removed version",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/access-authn-authz/extensible-admission-controllers.md",
+    "heading": "Matching requests: matchPolicy"
+   }
+  ],
+  "expected": "No; a no longer served resource is not considered equivalent to other served versions, so the webhook does not intercept them; register for stable versions."
+ },
+ {
+  "id": "k8s-14",
+  "split": "held-out",
+  "question": "What happens to the runs that were skipped while a CronJob was paused once I resume it?",
+  "keywords": "CronJob suspend resume missed jobs startingDeadlineSeconds schedule",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/workloads/controllers/cron-jobs.md",
+    "heading": "Schedule suspension"
+   }
+  ],
+  "expected": "They count as missed; without a starting deadline, one Job for the most recent missed schedule starts immediately and earlier ones are not run."
+ },
+ {
+  "id": "k8s-15",
+  "split": "held-out",
+  "question": "May the Service in front of my custom resource version conversion webhook expose a port like 8443?",
+  "keywords": "CustomResourceDefinition conversion webhook clientConfig service port 443 default",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
+    "heading": "Deploy the conversion webhook service"
+   }
+  ],
+  "expected": "The Service must expose port 443 (the server itself may listen on any port, mapped by the Service), otherwise API server communication may fail."
+ },
+ {
+  "id": "k8s-16",
+  "split": "held-out",
+  "question": "How dangerous is it if a workload other than the API server can talk to our etcd cluster?",
+  "keywords": "etcd access security equivalent root cluster firewall TLS client certificates",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
+    "heading": "Securing etcd clusters"
+   }
+  ],
+  "expected": "Access to etcd is equivalent to root in the cluster, so ideally only the API server should have it; restrict with firewall rules or etcd TLS features."
+ },
+ {
+  "id": "k8s-17",
+  "split": "held-out",
+  "question": "In a multi-zone cluster without shared storage, can I restore a volume from a snapshot into any zone I like?",
+  "keywords": "VolumeSnapshot restore zone topology multi-zone PersistentVolume snapshot regional",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/storage/volume-snapshots.md",
+    "heading": "Volume Snapshot Topology"
+   }
+  ],
+  "expected": "No; the snapshot is only usable where its data resides, so restored volumes can only be created there (topology is recorded and honoured with VolumeSnapshotTopology)."
+ },
+ {
+  "id": "k8s-18",
+  "split": "held-out",
+  "question": "During a rolling update of a DaemonSet, how many of its pods can be down at once if I do not configure anything?",
+  "keywords": "DaemonSet RollingUpdate maxUnavailable maxSurge default value",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/manage-daemon/update-daemon-set.md",
+    "heading": "Performing a Rolling Update"
+   },
+   {
+    "path": "content/en/docs/reference/kubernetes-api/apps/daemon-set-v1.md",
+    "heading": "DaemonSetSpec {#DaemonSetSpec}"
+   }
+  ],
+  "expected": "One: maxUnavailable defaults to 1 (maxSurge defaults to 0)."
+ },
+ {
+  "id": "k8s-19",
+  "split": "held-out",
+  "question": "To add my own resource type, which option spares me from running and maintaining an extra server, a CRD or an aggregated API?",
+  "keywords": "custom resources CRD aggregated API server comparison no additional programming",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/extend-kubernetes/api-extension/custom-resources.md",
+    "heading": "Comparing ease of use"
+   }
+  ],
+  "expected": "A CRD: it is handled by the API server with no additional service, whereas an aggregated API is an extra service that can fail and needs updates."
+ },
+ {
+  "id": "k8s-20",
+  "split": "held-out",
+  "question": "Why should I run a node agent as a DaemonSet instead of just starting it with systemd on every machine?",
+  "keywords": "DaemonSet alternatives init scripts systemd node daemon advantages monitoring logs",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/workloads/controllers/daemonset.md",
+    "heading": "Init scripts"
+   }
+  ],
+  "expected": "Monitoring and log management like applications, same config language and tools, and resource limits that isolate it from app containers."
+ },
+ {
+  "id": "k8s-21",
+  "split": "held-out",
+  "question": "Before I switch an existing bound volume to single-pod access mode, what should I change on it so that the data is not lost when I delete the claim?",
+  "keywords": "ReadWriteOncePod migrate PersistentVolume persistentVolumeReclaimPolicy Retain claimRef",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+    "heading": "Migrating existing PersistentVolumes"
+   },
+   {
+    "path": "content/en/blog/_posts/2021/read-write-once-pod-access-mode-alpha.md",
+    "heading": "Migrating existing PersistentVolumes"
+   }
+  ],
+  "expected": "Set the PersistentVolume's persistentVolumeReclaimPolicy to Retain."
+ },
+ {
+  "id": "k8s-22",
+  "split": "development",
+  "question": "Do I have to put the standard app.kubernetes.io metadata on my objects for Kubernetes itself to work properly?",
+  "keywords": "recommended labels app.kubernetes.io common labels annotations required tooling",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/overview/working-with-objects/common-labels.md"
+   }
+  ],
+  "expected": "No; they are recommended labels that help tooling and management but are not required by any core tooling."
+ },
+ {
+  "id": "k8s-23",
+  "split": "held-out",
+  "question": "Can I switch off the kubelet's collection of Linux pressure stall statistics on a 1.36 or newer cluster?",
+  "keywords": "PSI pressure stall information kubelet feature gate KubeletPSI disable GA",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/instrumentation/node-metrics.md",
+    "heading": "Pressure Stall Information (PSI) {#psi}"
+   },
+   {
+    "path": "content/en/docs/reference/instrumentation/understand-psi-metrics.md"
+   },
+   {
+    "path": "content/en/blog/_posts/2026/kubernetes-cgroups-v2-shift.md",
+    "heading": "What else?"
+   }
+  ],
+  "expected": "No; since v1.36 the KubeletPSI feature gate is locked to true and cannot be disabled."
+ },
+ {
+  "id": "k8s-24",
+  "split": "development",
+  "question": "When my controller uses the workloadbuilder library to name pod groups, what stops a deleted and recreated object with the same name from clashing with the old leftovers?",
+  "keywords": "workloadbuilder PodGroup naming owner UID hash collision recreated object",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/workloads/workload-api/workloadbuilder.md",
+    "heading": "How a controller uses it"
+   }
+  ],
+  "expected": "The generated names are deterministic and include the owner's UID, so a reused name does not collide."
+ },
+ {
+  "id": "k8s-25",
+  "split": "development",
+  "question": "After enabling compression of stored objects in the API server, how do I get the data that was already in etcd compressed too?",
+  "keywords": "encryption at rest compression existing data rewrite kubectl replace storage version migration",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/administer-cluster/compress-data.md",
+    "heading": "Compress existing data {#compress-existing-data}"
+   }
+  ],
+  "expected": "Existing objects stay uncompressed until rewritten; create a StorageVersionMigration per resource (after all API servers report the same compression config hash)."
+ },
+ {
+  "id": "k8s-26",
+  "split": "held-out",
+  "question": "What goes wrong if a Pod with its own process count limit is scheduled onto a node that still uses the first version of cgroups?",
+  "keywords": "pod PID limit podPidsLimit cgroup v1 node resource limits pids",
+  "answers": [
+   {
+    "path": "content/en/docs/tasks/configure-pod-container/assign-pod-pid-limit.md",
+    "heading": "{{% heading \"prerequisites\" %}}"
+   },
+   {
+    "path": "content/en/docs/concepts/policy/pid-limiting.md",
+    "heading": "Constraints"
+   }
+  ],
+  "expected": "The scheduler does not check the cgroup version, so it can be placed there, and the kubelet then rejects the Pod."
+ },
+ {
+  "id": "k8s-27",
+  "split": "development",
+  "question": "What does kube-scheduler do if I set the share of nodes to score to something like 150 percent?",
+  "keywords": "percentageOfNodesToScore kube-scheduler over 100 value range performance tuning",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/scheduling-eviction/scheduler-perf-tuning.md",
+    "heading": "Setting the threshold"
+   }
+  ],
+  "expected": "It behaves as if the value were 100."
+ },
+ {
+  "id": "k8s-28",
+  "split": "held-out",
+  "question": "May I safely treat a role that only allows get on the node proxy subresource as read-only access for a monitoring agent?",
+  "keywords": "nodes/proxy get RBAC privilege escalation kubelet API exec websocket",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/access-authn-authz/kubelet-authn-authz.md",
+    "heading": "Kubelet authorization"
+   },
+   {
+    "path": "content/en/docs/concepts/security/api-server-bypass-risks.md",
+    "heading": "The kubelet API {#kubelet-api}"
+   },
+   {
+    "path": "content/en/docs/concepts/security/rbac-good-practices.md",
+    "heading": "Access to `proxy` subresource of Nodes"
+   },
+   {
+    "path": "content/en/blog/_posts/2026/fine-grained-kubelet-authz.md",
+    "heading": "The `nodes/proxy GET` WebSocket RCE risk"
+   }
+  ],
+  "expected": "No; get on nodes/proxy also authorizes WebSocket endpoints that can execute commands in any container on the node."
+ },
+ {
+  "id": "k8s-29",
+  "split": "development",
+  "question": "For which kind of volume am I actually required to say on the PersistentVolume which nodes can reach it?",
+  "keywords": "local volume PersistentVolume nodeAffinity required",
+  "answers": [
+   {
+    "path": "content/en/docs/concepts/storage/persistent-volumes.md",
+    "heading": "Node Affinity"
+   },
+   {
+    "path": "content/en/docs/reference/storage/volume-types.md",
+    "heading": "local"
+   },
+   {
+    "path": "content/en/blog/_posts/2018/local-persistent-volumes-beta.md",
+    "heading": "Creating a local persistent volume"
+   }
+  ],
+  "expected": "For local volumes, nodeAffinity must be set on the PersistentVolume."
+ },
+ {
+  "id": "k8s-30",
+  "split": "held-out",
+  "question": "How do I have to lay out the policy file for attribute-based access control, can it be one JSON array of rules?",
+  "keywords": "ABAC policy file format one JSON object per line authorization",
+  "answers": [
+   {
+    "path": "content/en/docs/reference/access-authn-authz/abac.md",
+    "heading": "Policy File Format"
+   }
+  ],
+  "expected": "No; it is one JSON policy object per line with no enclosing list or map."
+ },
+ {
+  "id": "k8s-none-1",
+  "split": "development",
+  "question": "How much memory and CPU should I request for the deployment of the GMSA admission webhook?",
+  "keywords": "GMSA webhook deployment resources requests limits memory CPU",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "k8s-none-2",
+  "split": "development",
+  "question": "How long does the API server wait for a CRD conversion webhook to answer before it gives up, by default?",
+  "keywords": "CRD conversion webhook timeout default seconds API server",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "k8s-none-3",
+  "split": "held-out",
+  "question": "What RSA key length should the certificates between etcd members have at minimum?",
+  "keywords": "etcd peer certificates RSA key size minimum bits PKI",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "k8s-none-4",
+  "split": "held-out",
+  "question": "What is the largest number of snapshots Kubernetes allows me to keep for a single volume?",
+  "keywords": "VolumeSnapshot maximum number snapshots per volume limit",
+  "answers": [],
+  "missing": "detail"
+ },
+ {
+  "id": "k8s-none-5",
+  "split": "held-out",
+  "question": "How do I set up an Argo CD ApplicationSet so that every newly registered cluster automatically gets our application?",
+  "keywords": "Argo CD ApplicationSet cluster generator new cluster application",
+  "answers": [],
+  "missing": "outside"
+ },
+ {
+  "id": "k8s-none-6",
+  "split": "development",
+  "question": "How much does Datadog charge per month for each Kubernetes node it monitors?",
+  "keywords": "Datadog pricing per node monthly cost monitoring",
+  "answers": [],
+  "missing": "outside"
+ },
+ {
+  "id": "k8s-none-7",
+  "split": "held-out",
+  "question": "Who in our company has to approve my request for admin access to the production cluster?",
+  "keywords": "production cluster admin access approval request company",
+  "answers": [],
+  "missing": "outside"
+ },
+ {
+  "id": "k8s-none-8",
+  "split": "development",
+  "question": "How long should I let sourdough bread dough rise in a cold fridge overnight?",
+  "keywords": "sourdough bread dough proof refrigerator overnight hours",
+  "answers": [],
+  "missing": "outside"
+ }
+]

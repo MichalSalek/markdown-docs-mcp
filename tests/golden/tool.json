@@ -1,0 +1,46 @@
+[
+ {
+  "name": "search_docs",
+  "description": "Search the Tool Library documentation: all its Markdown files, always as they are on the disk now.\n\nUse it first for \"what was decided\", \"what is the rule\", \"why\", \"where is this described\". For an exact\nidentifier, file name or code, grep the files instead.\n\n- query: the question as a full sentence in English.\n- keywords: always fill it. Words the answer is probably written in: technical and domain terms, synonyms.\n  The search matches words, not meaning.\n- limit: how many passages, from 1 to 10; 5 when you leave it out.\n- kind: only documents of one kind, for example history to see what was decided before.\n\nReturns passages with path:lines and the document kind, then a list of further documents by path only. Kinds:\n- current: in force\n- history: plans, reviews, changelogs; may be outdated\n- content: written for the public, for example a blog\n\nThe best passages are returned even when nothing answers, and not every such case is marked WEAK MATCH: judge by the\ntext. If the passages do not answer, open a listed document whose heading fits, or ask once more with other keywords,\nthen search the files. Open the cited lines before you change a file or rely on a passage for an important decision.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    },
+    "keywords": {
+     "default": "",
+     "type": "string"
+    },
+    "limit": {
+     "default": 5,
+     "type": "integer"
+    },
+    "kind": {
+     "anyOf": [
+      {
+       "enum": [
+        "current",
+        "history",
+        "content"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "query"
+   ]
+  },
+  "annotations": {
+   "read_only_hint": true,
+   "idempotent_hint": true,
+   "open_world_hint": false
+  }
+ }
+]

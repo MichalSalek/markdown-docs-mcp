@@ -1,0 +1,6 @@
+# Polish documentation of Kubernetes: a language with rich inflection, fetched by ../fetch.py
+root = "../corpora/kubernetes"
+exclude = ["*.md", "content/en/**"]
+
+[search]
+language = "pl"

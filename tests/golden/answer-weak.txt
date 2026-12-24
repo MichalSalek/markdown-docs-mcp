@@ -1,0 +1,14 @@
+WEAK MATCH: these passages probably do not answer the question. Search the Markdown files directly (grep for the key term) before concluding it is undocumented.
+
+[1] docs/backups.md:14-16 | current
+Backups > What is not copied
+## What is not copied
+
+Uploaded photos are not part of the nightly copy. The storage provider keeps deleted photos for fourteen days.
+
+Next in the ranking (text not shown):
+- packages/ui/docs/backups-copy.md:14-16 | current | What is not copied
+- docs/reservations.md:13-15 | current | Cancelling
+- docs/deposits.md:10-13 | current | When it is released
+- docs/api/errors.md:1-13 | current | API errors
+- blog/why-we-lend-tools.md:5-8 | content | What we learned about deposits

@@ -1,0 +1,17 @@
+# Several repositories side by side in one folder. Put this file in that folder; it needs no repository of its own.
+#
+#   work/
+#     markdown-docs.toml
+#     backend/    a repository
+#     frontend/   a repository
+#     handbook/   a repository, or just a folder
+#
+# Every repository is listed with its own ignore rules, submodules included.
+name = "Shop"
+root = "."
+
+[kinds]
+history = ["*/docs/archive/**", "**/CHANGELOG.md", "handbook/meetings/**"]
+
+[search]
+language = "any"
