@@ -113,12 +113,9 @@ def test_repository_that_git_refuses_never_shows_its_ignored_files(root: Path) -
         found(root / "docs")
 
 
-def test_git_that_fails_without_a_word_is_a_failure_too(root: Path, monkeypatch, tmp_path_factory) -> None:
+def test_git_that_fails_without_a_word_is_a_failure_too(root: Path, monkeypatch) -> None:
     git(root, "init")
-    silent = tmp_path_factory.mktemp("bin") / "git"
-    silent.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
-    silent.chmod(0o755)
-    monkeypatch.setattr(documents, "GIT", (str(silent),))
+    monkeypatch.setattr(documents, "GIT", (sys.executable, "-c", "raise SystemExit(3)"))
     with pytest.raises(ConfigError, match="git ended with 3"):
         found(root)
 
